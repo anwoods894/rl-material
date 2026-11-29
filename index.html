@@ -14,195 +14,316 @@
 
 <section class="mod" id="start" data-title="Start here" data-min="0">
 <h1>Reinforcement learning: an interactive introduction</h1>
-<p class="lede">From slot machines to deep RL, with simulations you can run in the browser. Assumes basic probability and some calculus. No code needed.</p>
+<p class="lede">From slot machines to long sequences of decisions, with simulations you can run in the browser. Assumes basic probability and some calculus. No code needed.</p>
 <h2>How to use it</h2>
 <ul>
-<li><b>Predict before you press.</b> Each lab asks for a guess. Make it first.</li>
+<li><b>Predict before you press.</b> Most simulations ask for a guess first.</li>
 <li><b>Answer before you reveal.</b> Recalling an answer teaches more than reading it.</li>
-<li><b>Tick modules off</b> at the bottom of each one. Progress is saved in this browser.</li>
+<li><b>Read the modules in order.</b> Each one builds on the terms defined before it, and lists the symbols it reuses.</li>
 </ul>
+<h2>The basic terms</h2>
+<div class="scroll"><table>
+<tr><th>Term</th><th>Meaning</th><th>In a maze game</th></tr>
+<tr><td><dfn>Agent</dfn></td><td>The decision maker</td><td>The player</td></tr>
+<tr><td><dfn>Environment</dfn></td><td>Everything the agent interacts with</td><td>The maze and its rules</td></tr>
+<tr><td><dfn>State</dfn></td><td>A description of the current situation</td><td>The player's position</td></tr>
+<tr><td><dfn>Action</dfn></td><td>A choice the agent can make</td><td>Move left</td></tr>
+<tr><td><dfn>Reward</dfn></td><td>A number received after an action. Higher is better</td><td>+10 for the exit, −1 per move</td></tr>
+<tr><td><dfn>Policy</dfn></td><td>A rule that says how to choose an action in each state, possibly at random</td><td>"Turn left at every junction"</td></tr>
+</table></div>
+<p><dfn>Reinforcement learning</dfn> (RL) is learning a policy that earns as much total reward as possible, using the rewards received along the way.</p>
+<h2>Mathematical notation</h2>
+<div class="scroll"><table>
+<tr><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>P(x | y)</td><td>Probability of x, given that y is true</td></tr>
+<tr><td>E[X]</td><td><dfn>Expectation</dfn>: the average value of a random quantity X, weighted by probability</td></tr>
+<tr><td>Σ<sub>x</sub></td><td>Add up over all values of x</td></tr>
+<tr><td>max<sub>x</sub> f(x)</td><td>The largest value that f takes over all x</td></tr>
+<tr><td>x ← y</td><td>Replace the stored value of x with y</td></tr>
+<tr><td>x̂</td><td>An estimate of x, made from data</td></tr>
+<tr><td>ln x</td><td>Natural logarithm of x</td></tr>
+<tr><td>x ≈ y</td><td>x is approximately equal to y</td></tr>
+</table></div>
 <h2>What it covers</h2>
 <div class="scroll"><table>
 <tr><th>Module</th><th>Question it answers</th></tr>
-<tr><td>1. Bandits</td><td>How do you balance exploring and exploiting?</td></tr>
-<tr><td>2. From bandits to MDPs</td><td>What changes when actions have consequences?</td></tr>
-<tr><td>3. Values and Bellman</td><td>How do you plan when you know the rules?</td></tr>
-<tr><td>4. Learning from experience</td><td>How do you learn when you do not?</td></tr>
-<tr><td>5. Deep RL</td><td>How do neural networks fit in?</td></tr>
-<tr><td>6. Learning from logged data</td><td>How do you judge a policy before using it?</td></tr>
-<tr><td>7. Applications</td><td>How do you choose a method for a real problem?</td></tr>
+<tr><td>1</td><td>How do you choose between options while still learning about them?</td></tr>
+<tr><td>2</td><td>What changes when an action affects the situations that follow?</td></tr>
+<tr><td>3</td><td>How do you find a good policy when you know the rules of the environment?</td></tr>
+<tr><td>4</td><td>How do you find one when you do not know the rules?</td></tr>
+<tr><td>5</td><td>How can the methods cope with very large problems?</td></tr>
+<tr><td>6</td><td>How can you judge a policy using data that another policy collected?</td></tr>
+<tr><td>7</td><td>How do you choose a method for a real problem?</td></tr>
 </table></div>
-<h2>The whole subject in five lines</h2>
-<ul>
-<li>An <b>agent</b> sees a <b>state</b>, takes an <b>action</b>, gets a <b>reward</b>, and lands in a new state.</li>
-<li>It wants a <b>policy</b> (a rule for acting) that maximises <b>long-run</b> reward.</li>
-<li>A <b>value</b> is a prediction of that long-run reward.</li>
-<li>Most RL either learns values and acts on them, or adjusts the policy directly, or does both.</li>
-<li>A bandit is the special case where your action does not change what happens next.</li>
-</ul>
 </section>
 
 <section class="mod" id="bandits" data-title="Bandits" data-min="35">
-<h1>Multi-armed and contextual bandits</h1>
-<p class="lede">The simplest form of reinforcement learning: choose, observe a reward, choose again. It isolates one problem, balancing exploring against exploiting.</p>
+<h1>Choosing while learning: bandits</h1>
+<p class="lede">You face several options, each with an unknown average reward. You learn about an option only by choosing it.</p>
 <h2>The setup</h2>
-<p>Classic picture: a row of slot machines with unknown payouts. Each pull earns a reward and teaches you something about one machine.</p>
+<p>Picture a row of slot machines. Each turn you play one machine and see what it pays.</p>
 <div class="scroll"><table>
-<tr><th>Term</th><th>Meaning</th><th>Slot machines</th></tr>
-<tr><td>Arm, or action</td><td>An option you can choose</td><td>A machine</td></tr>
-<tr><td>Reward</td><td>The outcome of one choice</td><td>The payout</td></tr>
-<tr><td>Policy π(a)</td><td>The probability of choosing each arm</td><td>How often you pull each machine</td></tr>
-<tr><td>Explore</td><td>Choose in order to learn</td><td>Try a machine you are unsure about</td></tr>
-<tr><td>Exploit</td><td>Choose the best arm so far</td><td>Pull the current favourite</td></tr>
+<tr><th>Term or symbol</th><th>Meaning</th></tr>
+<tr><td><dfn>Arm</dfn></td><td>One of the options (one machine). Choosing it is called <dfn>pulling</dfn> the arm</td></tr>
+<tr><td><dfn>Multi-armed bandit</dfn></td><td>The problem of choosing repeatedly among arms, to earn as much total reward as possible. Often shortened to "bandit"</td></tr>
+<tr><td><dfn>Round</dfn></td><td>One turn: one pull and one reward</td></tr>
+<tr><td>T</td><td>Total number of rounds</td></tr>
+<tr><td>t</td><td>The round number, from 1 to T</td></tr>
+<tr><td>a</td><td>An arm</td></tr>
+<tr><td>a<sub>t</sub></td><td>The arm pulled in round t</td></tr>
+<tr><td>μ<sub>a</sub></td><td>The true average reward of arm a. Unknown to the player</td></tr>
+<tr><td>μ*</td><td>The true average reward of the best arm: the largest μ<sub>a</sub></td></tr>
+<tr><td>n<sub>a</sub></td><td>How many times arm a has been pulled so far</td></tr>
+<tr><td>μ̂<sub>a</sub></td><td>The average reward observed from arm a so far. Our estimate of μ<sub>a</sub></td></tr>
 </table></div>
-
-<h2>Regret: the score to minimise</h2>
-<div class="eq">Regret(T) = Σ<sub>t=1..T</sub> ( μ* − μ<sub>A<sub>t</sub></sub> )</div>
+<h2>The central tension</h2>
 <ul>
-<li>μ* is the best arm's true mean. μ<sub>A<sub>t</sub></sub> is the mean of the arm you chose.</li>
-<li><b>In words:</b> the reward given up by not knowing the best arm from the start.</li>
-<li><b>Linear regret</b> means you never stop paying. <b>Logarithmic regret</b> is the best achievable rate for fixed arms.</li>
+<li>To <dfn>exploit</dfn> is to pull the arm with the highest observed average, μ̂<sub>a</sub>.</li>
+<li>To <dfn>explore</dfn> is to pull an arm in order to learn more about it.</li>
+<li>Exploit only, and you may miss a better arm. Explore too much, and you spend many rounds on arms you already believe are worse.</li>
 </ul>
-<details class="q"><summary>Why is a fixed ε wasteful in the long run? Use arms 0.10, 0.12, 0.15 and ε = 0.1.</summary>
-<ul><li>It keeps exploring at the same rate after the answer is clear.</li>
-<li>Average gap of a random pull: (0.05 + 0.03 + 0) / 3 = 0.0267.</li>
-<li>Cost per round: 0.1 × 0.0267 = 0.00267. Over 100,000 rounds that is about 267 lost conversions, and the bill keeps growing linearly.</li>
-<li><b>But:</b> if the world drifts, some permanent exploration is worth paying for.</li></ul></details>
+
+<h2>Regret: measuring how well a policy does</h2>
+<p>The <dfn>gap</dfn> of an arm, written Δ<sub>a</sub>, is how much less it earns on average than the best arm:</p>
+<div class="eq">Δ<sub>a</sub> = μ* − μ<sub>a</sub></div>
+<p><dfn>Regret</dfn> is the sum of the gaps of the arms you pulled:</p>
+<div class="eq">Regret(T) = Σ<sub>t=1..T</sub> ( μ* − μ<sub>a<sub>t</sub></sub> )</div>
+<p>It compares you with an imaginary player who knew the best arm and pulled it every round. Regret is the average reward you lose compared with that player. Pulling the best arm adds nothing to regret.</p>
+<h3>A worked example</h3>
+<p>Three arms win 1 point with probability 0.10, 0.12 and 0.15. So μ* = 0.15, and the gaps are 0.05, 0.03 and 0.</p>
+<div class="scroll"><table class="num">
+<tr><th>Arm</th><th>Gap</th><th>Pulls</th><th>Gap × pulls</th></tr>
+<tr><td>A</td><td>0.05</td><td>20</td><td>1.0</td></tr>
+<tr><td>B</td><td>0.03</td><td>30</td><td>0.9</td></tr>
+<tr><td>C (best)</td><td>0</td><td>50</td><td>0</td></tr>
+</table></div>
+<p>Regret after 100 rounds is 1.0 + 0.9 = <b>1.9 points</b>. Pulling C in all 100 rounds would have won 1.9 more points on average.</p>
+<h3>How regret grows</h3>
+<ul>
+<li><dfn>Linear regret</dfn>: regret grows in proportion to T. The policy keeps pulling worse arms at a steady rate, so each round adds about the same expected regret. Doubling the rounds doubles the regret.</li>
+<li><dfn>Logarithmic regret</dfn>: regret grows in proportion to ln T. The policy pulls worse arms less and less often, so later rounds add less and less. Going from 1,000 to 1,000,000 rounds only doubles the regret.</li>
+<li>If the arms' averages never change, no policy that works well on every such problem can have regret that grows more slowly than logarithmically.</li>
+</ul>
 
 <h2>Four policies</h2>
+<h3>Greedy</h3>
+<p>The <dfn>greedy</dfn> policy pulls each arm once, then always pulls the arm with the highest μ̂<sub>a</sub>. It never explores on purpose after that.</p>
+<h3>Epsilon-greedy</h3>
+<p><dfn>Epsilon</dfn>, written ε, is a number between 0 and 1 that you choose. It is the share of rounds spent exploring. In each round, the <dfn>ε-greedy</dfn> policy does one of two things:</p>
+<ul>
+<li>with probability ε, it pulls an arm at random, each arm equally likely;</li>
+<li>with probability 1 − ε, it pulls the arm with the highest μ̂<sub>a</sub>.</li>
+</ul>
+<p>With ε = 0.1, about 10% of rounds are random. With ε = 0 it is the greedy policy.</p>
+<h3>Upper confidence bound</h3>
+<p>The <dfn>upper confidence bound</dfn> policy (UCB) gives each arm a score: its observed average plus a bonus for being uncertain. It pulls the arm with the highest score.</p>
+<div class="eq">score<sub>a</sub> = μ̂<sub>a</sub> + √( 2 ln N / n<sub>a</sub> )</div>
+<ul>
+<li>N is the number of pulls made so far across all arms. As above, n<sub>a</sub> is the number for arm a alone.</li>
+<li>The bonus shrinks as n<sub>a</sub> grows, because more pulls mean less uncertainty.</li>
+<li>The bonus rises slowly with N, so a neglected arm is eventually tried again.</li>
+</ul>
+<h3>A policy based on plausible values</h3>
+<p>The fourth policy keeps a range of plausible values for each μ<sub>a</sub>. It needs three terms:</p>
+<ul>
+<li>A <dfn>prior</dfn> is a probability distribution describing what you believe about μ<sub>a</sub> before seeing data.</li>
+<li>A <dfn>posterior</dfn> is that belief after updating on the data.</li>
+<li>For win-or-lose rewards, take a prior in which every value from 0 to 1 is equally likely. The posterior is then the <dfn>Beta distribution</dfn> written Beta(wins + 1, losses + 1). It peaks at the observed win rate and narrows as data builds up.</li>
+</ul>
+<p><dfn>Thompson sampling</dfn> draws one random value from each arm's posterior, then pulls the arm with the highest draw. An uncertain arm has a wide posterior, so it sometimes produces the highest draw and gets explored.</p>
+<h3>Side by side</h3>
+<p>One more term: feedback is <dfn>batched</dfn> when many rounds pass before the policy sees the results and updates.</p>
 <div class="scroll"><table>
-<tr><th>Method</th><th>Rule</th><th>Strength</th><th>Weakness</th></tr>
-<tr><td>Greedy</td><td>Best arm so far</td><td>No exploration cost</td><td>Can settle on the wrong arm for good</td></tr>
-<tr><td>ε-greedy</td><td>Best arm so far, random with probability ε</td><td>Simple, easy to explain</td><td>Explores bad arms as often as promising ones</td></tr>
-<tr><td>UCB</td><td>Highest mean + √(2 ln t / n)</td><td>Optimism: uncertain arms get a bonus</td><td>Deterministic, so a whole batch gets one arm; can over-explore</td></tr>
-<tr><td>Thompson sampling</td><td>Draw a plausible mean per arm from its posterior, play the highest</td><td>Handles batches and delay well; explores in proportion to doubt</td><td>Needs a sensible reward model</td></tr>
+<tr><th>Policy</th><th>Strength</th><th>Weakness</th></tr>
+<tr><td>Greedy</td><td>Simplest</td><td>Can settle on a worse arm for good</td></tr>
+<tr><td>ε-greedy</td><td>Simple; keeps exploring</td><td>Explores clearly bad arms as often as promising ones</td></tr>
+<tr><td>UCB</td><td>Explores uncertain arms first</td><td>Not random, so it usually pulls one arm for a whole batch</td></tr>
+<tr><td>Thompson sampling</td><td>Explores an arm less as evidence against it grows; random, so it can spread a batch across arms</td><td>Needs a probability model of the rewards</td></tr>
 </table></div>
+<details class="q"><summary>With ε fixed at 0.1, what does ε-greedy lose in the long run? Use the three arms above.</summary>
+<ul><li>A random pull has an average gap of (0.05 + 0.03 + 0) / 3 = 0.0267.</li>
+<li>One round in ten is random, so exploring adds about 0.1 × 0.0267 = 0.00267 regret per round.</li>
+<li>Over 100,000 rounds that is about 267 points lost. It continues at the same rate even once the best arm is obvious, so regret is linear.</li>
+<li>Reducing ε over time lowers this loss. Keeping ε fixed helps if the arms' averages can change.</li></ul></details>
 
 <h2>By hand: the next pull</h2>
-<p>After 120 pulls, arm A has 12 wins in 100 (mean 0.12) and arm B has 3 in 20 (mean 0.15).</p>
+<p>After 120 pulls, arm A has 12 wins in 100 (μ̂ = 0.12) and arm B has 3 wins in 20 (μ̂ = 0.15).</p>
 <ul>
-<li><b>Greedy:</b> picks B, because 0.15 &gt; 0.12. It takes no account of how little B has been tried.</li>
-<li><b>UCB:</b> A scores 0.12 + √(2 ln 120 / 100) = 0.43. B scores 0.15 + √(2 ln 120 / 20) = 0.84. It picks B, mostly because B is uncertain.</li>
-<li><b>Thompson:</b> from uniform priors, A is Beta(13, 89) and B is Beta(4, 18). Draw once from each and play the higher draw. B usually wins, and A sometimes does.</li>
+<li><b>Greedy:</b> pulls B, because 0.15 is more than 0.12.</li>
+<li><b>ε-greedy with ε = 0.1:</b> pulls B with probability 0.95. That is 0.9 for exploiting plus half of the 0.1 for a random pull.</li>
+<li><b>UCB:</b> A scores 0.12 + √(2 ln 120 / 100) = 0.43. B scores 0.15 + √(2 ln 120 / 20) = 0.84. It pulls B, mostly because B has been tried less.</li>
+<li><b>Thompson sampling:</b> A's posterior is Beta(13, 89) and B's is Beta(4, 18). It draws from each and pulls the higher. B usually wins the draw, and A sometimes does.</li>
 </ul>
-<h2>Lab: four policies on the same arms</h2>
-<p class="predict"><b>Predict:</b> which policy will sometimes settle on the wrong arm and stay there?</p>
+<h2>Lab: the four policies on the same arms</h2>
+<ul>
+<li>Three arms, A, B and C, pay 1 or 0. The <dfn>success rate</dfn> of an arm is its probability of paying 1.</li>
+<li>The simulation runs each policy for 6,000 rounds, 60 times, and averages the results.</li>
+<li><b>Update every (rounds):</b> the batch size. 1 means the policy learns after every round.</li>
+<li><b>Cumulative regret:</b> regret added up to each round. <b>Final regret</b> is its average after 6,000 rounds.</li>
+<li><b>Share A / B / C:</b> percentage of pulls given to each arm.</li>
+<li><dfn>Wrong-arm lock-in</dfn>: percentage of the 60 runs in which over 90% of the final 600 rounds went to one arm that is not the best.</li>
+</ul>
+<p class="predict"><b>Predict:</b> which policy will lock in to a wrong arm most often?</p>
 <div class="lab" id="lab-bandit"></div>
-<ul>
-<li>"Wrong-arm lock-in" is the share of runs where over 90% of the last tenth of traffic went to one sub-optimal arm.</li>
-<li>Greedy can abandon the best arm after an unlucky start and never return to it.</li>
-<li>Regret is averaged over 60 runs. At this short horizon, UCB's caution can cost more than simple ε-greedy. Asymptotic guarantees do not settle short-run contests.</li>
-<li>Raise the update interval to see what delayed, batched feedback does to each policy.</li>
-</ul>
+<p>Greedy can abandon the best arm after an unlucky start. UCB's regret is logarithmic in the long run, but with small gaps and only 6,000 rounds it can lose more than ε-greedy.</p>
 
 <h2>Contextual bandits</h2>
 <ul>
-<li><b>Idea:</b> see features x, choose a, observe reward. Learn r(x, a).</li>
-<li><b>Separate bandit per group:</b> no shared learning, so small groups learn slowly.</li>
-<li><b>One shared model</b> (linear or otherwise) with interactions: pools strength and handles new groups.</li>
-<li><b>LinUCB / linear Thompson sampling:</b> Bayesian or ridge regression plus an exploration rule.</li>
-<li><b>Still a bandit</b> because today's action does not affect the next context.</li>
+<li>A <dfn>context</dfn>, written x, is information you see before choosing, such as a visitor's device or the time of day.</li>
+<li>A <dfn>feature</dfn> is one piece of that information, written as a number.</li>
+<li>A <dfn>contextual bandit</dfn> chooses an arm after seeing x. It aims to learn the expected reward of each arm a in each context x, written r(x, a).</li>
 </ul>
-
-<h2>Where bandits break</h2>
 <div class="scroll"><table>
-<tr><th>Problem</th><th>Example</th><th>Response</th></tr>
-<tr><td>Drift</td><td>Seasonal tastes</td><td>Sliding window, discounted data, exploration floor</td></tr>
-<tr><td>Delay</td><td>Purchase now, return later</td><td>Wait for mature data, or model the delay</td></tr>
-<tr><td>Interference</td><td>Users share offers with each other</td><td>Randomise by cluster</td></tr>
-<tr><td>Strategic response</td><td>Sellers learn to game a ranking rule</td><td>Vary the rule; monitor behaviour as it adapts</td></tr>
-<tr><td>Carryover</td><td>A pushy advert today loses the user for next month</td><td>Add state. This is now an MDP</td></tr>
+<tr><th>Approach</th><th>How it works</th><th>Limit</th></tr>
+<tr><td>One bandit per group</td><td>Split contexts into groups and run a separate bandit in each</td><td>Groups learn nothing from each other</td></tr>
+<tr><td>One shared model</td><td>Fit one model that predicts reward from x and a</td><td>Inaccurate if the model's form does not suit the data</td></tr>
+</table></div>
+<ul><li><dfn>LinUCB</dfn> is a shared model in which predicted reward is a weighted sum of features. It adds a UCB-style bonus for uncertain predictions.</li>
+<li>In both kinds of bandit, the arm pulled now does not affect which contexts appear later.</li></ul>
+
+<h2>When the simple setup fails</h2>
+<div class="scroll"><table>
+<tr><th>Problem</th><th>Meaning</th><th>Example</th><th>Response</th></tr>
+<tr><td><dfn>Drift</dfn></td><td>The arms' averages change over time</td><td>Seasonal tastes</td><td>Rely more on recent data; never stop exploring</td></tr>
+<tr><td><dfn>Delayed reward</dfn></td><td>The result arrives long after the pull</td><td>A purchase returned weeks later</td><td>Wait for results, or predict them from early signs</td></tr>
+<tr><td><dfn>Interference</dfn></td><td>One person's arm affects another person's result</td><td>Users share offers</td><td>Give whole connected groups the same arm</td></tr>
+<tr><td><dfn>Carryover</dfn></td><td>An action affects the same person's later results</td><td>An annoying advert stops a user returning</td><td>Model the changing situation (Module 2)</td></tr>
 </table></div>
 <h2>Check yourself</h2>
-<details class="q"><summary>What is the explore/exploit tension, and how do two methods handle it?</summary>
-<ul><li><b>The tension:</b> exploiting earns the most on current knowledge; exploring may reveal something better.</li>
-<li><b>ε-greedy:</b> explores at random, at a fixed rate. Simple, but wasteful over time.</li>
-<li><b>Thompson sampling:</b> explores in proportion to the chance an arm is best, so exploration fades as evidence builds.</li></ul></details>
-<details class="q"><summary>When would you choose a contextual bandit over a plain one?</summary>
-<ul><li>When the best arm differs with something you can see before choosing, such as user, time or item features.</li>
-<li>The price is a larger model and more data.</li></ul></details>
+<details class="q"><summary>What is the explore/exploit tension, and how do two policies handle it?</summary>
+<ul><li>Exploiting uses what is known now. Exploring may find something better, but an exploratory pull may earn less.</li>
+<li>ε-greedy explores a fixed share of the time, choosing arms at random.</li>
+<li>Thompson sampling pulls each arm with the probability that it is best given the data, so exploration falls as evidence builds.</li></ul></details>
+<details class="q"><summary>When is a contextual bandit preferable to a plain one?</summary>
+<ul><li>When the best arm depends on something you can see before choosing.</li>
+<li>It needs more data, because there is more to learn.</li></ul></details>
 </section>
 
-<section class="mod" id="mdp" data-title="From bandits to MDPs" data-min="40">
-<h1>From bandits to MDPs</h1>
-<p class="lede">One question separates the two: does my action change the situation I face next?</p>
-<h2>What Pacman has that a bandit lacks</h2>
+<section class="mod" id="mdp" data-title="Actions with consequences" data-min="40">
+<h1>Actions with consequences</h1>
+<p class="lede">In a bandit, your choice does not affect the situations you meet later. In many problems it does.</p>
+<h2>A maze game as an example</h2>
+<p>In Pacman, the player moves through a maze, collecting dots for points and avoiding ghosts. It has three things a bandit lacks:</p>
 <ul>
-<li><b>State:</b> positions, remaining dots and ghosts all matter to what you should do.</li>
-<li><b>Consequences:</b> moving left changes the next state you face.</li>
-<li><b>Delayed credit:</b> entering a dead end costs nothing until the ghost arrives ten moves later. Which move was to blame? This is the <b>credit assignment problem</b>.</li>
+<li><b>States.</b> The best move depends on where the player, dots and ghosts are.</li>
+<li><b>Transitions.</b> A <dfn>transition</dfn> is a move from one state to another. Actions cause them.</li>
+<li><b>Delayed results.</b> Entering a dead end may lead to being caught ten moves later. Working out which earlier action caused a later result is the <dfn>credit assignment problem</dfn>.</li>
 </ul>
-<h2>The ladder</h2>
+<h2>Symbols for a sequence of decisions</h2>
 <div class="scroll"><table>
-<tr><th>Setting</th><th>Sees state?</th><th>Action changes next state?</th><th>Example</th></tr>
-<tr><td>Multi-armed bandit</td><td>No</td><td>No</td><td>Which headline is best overall</td></tr>
-<tr><td>Contextual bandit</td><td>Yes</td><td>No</td><td>Which headline for this reader</td></tr>
-<tr><td>MDP</td><td>Yes, fully</td><td>Yes</td><td>Stock to reorder each week</td></tr>
-<tr><td>POMDP</td><td>Partly</td><td>Yes</td><td>Same, but true demand intent is hidden</td></tr>
+<tr><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>t</td><td>The time <dfn>step</dfn>: the number of decisions made so far, starting at 0</td></tr>
+<tr><td>s, s<sub>t</sub></td><td>A state; the state at step t</td></tr>
+<tr><td>a, a<sub>t</sub></td><td>An action; the action at step t</td></tr>
+<tr><td>s′</td><td>The state that follows s, read "s prime"</td></tr>
+<tr><td>r<sub>t+1</sub></td><td>The reward received after the action at step t</td></tr>
+<tr><td>π(a | s)</td><td>The policy (π is read "pi"): the probability of choosing action a in state s</td></tr>
 </table></div>
-<p class="key"><b>Rule of thumb:</b> climb only as far as the problem forces you. Each rung needs more data, more care in evaluation, and more trust from the business.</p>
-
-<h2>The MDP, piece by piece</h2>
+<h2>Markov decision processes</h2>
+<p>A <dfn>Markov decision process</dfn> (MDP) is a problem described by five parts:</p>
 <div class="scroll"><table>
-<tr><th>Symbol</th><th>Meaning</th><th>Stock-ordering example</th></tr>
-<tr><td>S</td><td>States</td><td>Units on the shelf, day of week</td></tr>
-<tr><td>A</td><td>Actions</td><td>Units to order</td></tr>
-<tr><td>P(s′ | s, a)</td><td>Transitions: where you end up</td><td>Random demand reduces stock</td></tr>
-<tr><td>R(s, a, s′)</td><td>Reward</td><td>Sales margin − holding cost − stockout cost</td></tr>
-<tr><td>γ</td><td>Discount factor, 0 to 1</td><td>How much next week counts against this week</td></tr>
+<tr><th>Symbol</th><th>Meaning</th><th>Example: a shop ordering stock daily</th></tr>
+<tr><td>𝒮</td><td>The set of all states</td><td>Every possible stock level</td></tr>
+<tr><td>𝒜</td><td>The set of all actions</td><td>Every possible order size</td></tr>
+<tr><td>P(s′ | s, a)</td><td>The probability of moving to s′ after taking a in s</td><td>Depends on the random number of customers</td></tr>
+<tr><td>R(s, a, s′)</td><td>The reward for that move</td><td>Income − storage cost − cost of running out</td></tr>
+<tr><td>γ</td><td>The <dfn>discount factor</dfn> ("gamma"), from 0 to 1: the multiplier applied to a reward for each step it is delayed</td><td>0.99 per day</td></tr>
 </table></div>
 <ul>
-<li><b>Markov property:</b> given the current state, the past adds nothing to predicting the future. It is the same property as in a Markov chain.</li>
-<li><b>MDP = Markov chain + choices + rewards.</b> Fix a policy and it collapses back to a Markov chain with rewards.</li>
-<li><b>If it is not Markov, enlarge the state.</b> Add recent history, time since last contact, or a running total.</li>
-<li><b>Policy</b> π(a | s): the probability of each action in each state.</li>
+<li>P and R together are the <dfn>dynamics</dfn>: the rules of the environment.</li>
+<li>The <dfn>Markov property</dfn> says that the next state and reward depend only on the current state and action. Knowing earlier history would not improve the prediction. MDPs assume this.</li>
+<li>If it is untrue, add the missing history to the state. For example, include yesterday's sales.</li>
+<li>In a <dfn>partially observable MDP</dfn> (POMDP), the agent cannot see the whole state, such as a ghost hidden behind a wall.</li>
 </ul>
 <h2>Return and discounting</h2>
-<div class="eq">G<sub>t</sub> = r<sub>t+1</sub> + γ r<sub>t+2</sub> + γ² r<sub>t+3</sub> + … &nbsp;=&nbsp; r<sub>t+1</sub> + γ G<sub>t+1</sub></div>
+<p>The <dfn>return</dfn> from step t, written G<sub>t</sub>, is the sum of all rewards from then on, with each reward multiplied by γ once for every step of delay:</p>
+<div class="eq">G<sub>t</sub> = r<sub>t+1</sub> + γ r<sub>t+2</sub> + γ² r<sub>t+3</sub> + …</div>
+<p>Everything after the first reward is γ times the return from the next step. So:</p>
+<div class="eq">G<sub>t</sub> = r<sub>t+1</sub> + γ G<sub>t+1</sub></div>
 <ul>
-<li>The right-hand form is the engine of the subject: <b>return = reward now + discounted return later</b>.</li>
-<li>Effective horizon is roughly <b>1 / (1 − γ)</b> steps. γ = 0.9 looks about 10 steps ahead, 0.99 about 100.</li>
-<li>γ = 0 cares only about the immediate reward, which is bandit behaviour.</li>
+<li>A reward delayed by k steps is multiplied by γ<sup>k</sup>. With γ = 0.9 and k = 10, the multiplier is 0.35.</li>
+<li>When γ is below 1, the <dfn>effective horizon</dfn>, 1 / (1 − γ), is roughly how many steps ahead matter. For γ = 0.9 it is 10 steps; for γ = 0.99, 100.</li>
+<li>With γ = 0, only the immediate reward counts.</li>
+<li>The agent's goal is the policy with the highest expected return.</li>
 </ul>
 <h2>Lab: how far ahead does the agent look?</h2>
-<p class="predict"><b>Predict:</b> with γ = 0.9, is 5 now better than 12 in ten steps?</p>
+<p>The chart shows the multiplier γ<sup>k</sup> for each delay of k steps. The text compares a reward now with a larger one later.</p>
+<p class="predict"><b>Predict:</b> with γ = 0.9, is a reward of 5 now worth more than 12 in ten steps?</p>
 <div class="lab" id="lab-discount"></div>
-<h2>Getting the reward right</h2>
+<h2>Choosing the reward</h2>
 <ul>
-<li>The agent maximises exactly what you wrote, not what you meant. Exploiting the gap is <b>reward hacking</b>.</li>
-<li><b>Proxy trap:</b> rewarding clicks produces clickbait. Rewarding call speed produces agents who hang up.</li>
-<li>Reward outcomes, not the steps you think lead there. Add guardrails as constraints.</li>
+<li>The agent maximises the reward you define, which may differ from what you wanted.</li>
+<li><dfn>Reward hacking</dfn> is earning a high reward in an unintended way. If a support agent is rewarded for short calls, it can hang up on customers.</li>
+<li>A <dfn>proxy</dfn> is an easier measurement used in place of the real goal, such as clicks in place of satisfaction. Check that improving the proxy improves the goal.</li>
+<li>A <dfn>guardrail</dfn> is a second measurement that must stay within a set limit while the reward is improved.</li>
 </ul>
-<h2>Lab: bandit or RL?</h2>
-<p>Pick a problem, or answer for one of your own.</p>
+<h2>Kinds of problem, from simple to complex</h2>
+<p><dfn>Supervised learning</dfn> predicts an outcome from examples with known answers. It does not choose actions. An <dfn>A/B test</dfn> assigns options at random in fixed shares, then compares the results.</p>
+<div class="scroll"><table>
+<tr><th>Problem</th><th>Chooses an action?</th><th>Best action depends on what you see?</th><th>Action changes later situations?</th></tr>
+<tr><td>Supervised learning</td><td>No</td><td>–</td><td>–</td></tr>
+<tr><td>A/B test or bandit</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><td>Contextual bandit</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>MDP</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+</table></div>
+<p class="key">Use the simplest kind that fits. Moving down the table usually requires more data and makes results harder to check.</p>
+<h2>Lab: which kind of problem?</h2>
+<p>The lab also asks what you have to work with, and may suggest one of these approaches:</p>
+<div class="scroll"><table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td><dfn>Known dynamics</dfn></td><td>You can write down P and R</td></tr>
+<tr><td><dfn>Simulator</dfn></td><td>A program that imitates the environment, so the agent can practise cheaply</td></tr>
+<tr><td><dfn>Logged data</dfn></td><td>Records of past states, actions and rewards</td></tr>
+<tr><td><dfn>Live system</dfn></td><td>The real environment, with real consequences</td></tr>
+<tr><td><dfn>Planning</dfn></td><td>Computing a good policy from known dynamics (Module 3)</td></tr>
+<tr><td><dfn>Online RL</dfn></td><td>Learning while acting in the environment (Module 4)</td></tr>
+<tr><td><dfn>Offline RL</dfn></td><td>Learning a policy from logged data alone (Module 6)</td></tr>
+<tr><td><dfn>Comparison method</dfn></td><td>A simpler method that a new one must outperform</td></tr>
+</table></div>
 <div class="lab" id="lab-decide"></div>
 <h2>Check yourself</h2>
-<details class="q"><summary>When would showing adverts become an MDP?</summary><ul><li>If today's advert changes the user's <b>future state</b>: attention, annoyance, or whether they return.</li><li>State: recent adverts, visit recency, time of day. Reward: value this visit. γ close to 1 if retention matters.</li><li>If the effect is small, stay with a contextual bandit.</li></ul></details>
-<details class="q"><summary>A model recommends articles using reader features. Is that an MDP?</summary><ul><li>Usually treated as a contextual bandit: one choice, quick reward.</li><li>It becomes an MDP if you care about satisfaction or retention over many sessions.</li></ul></details>
-<details class="q"><summary>Is a problem sequential just because it repeats daily?</summary><ul><li>No. Repetition is not enough. The action must alter the later state or later rewards.</li></ul></details>
+<details class="q"><summary>When does showing adverts become an MDP?</summary><ul><li>When today's advert changes the user's future state, such as their annoyance or whether they return.</li><li>A possible state is the adverts shown recently, the time since the last visit, and the time of day.</li><li>If that effect is small, a contextual bandit is simpler.</li></ul></details>
+<details class="q"><summary>Is a problem an MDP just because a decision is repeated daily?</summary><p>Not necessarily. The action must also affect later states. Choosing a headline daily for new visitors can be a bandit problem.</p></details>
 </section>
 
-<section class="mod" id="values" data-title="Values and Bellman" data-min="35">
-<h1>Values and the Bellman equation</h1>
-<p class="lede">A value turns a long, delayed problem into a one-step decision: choose the action with the best prediction.</p>
+<section class="mod" id="values" data-title="Planning with values" data-min="35">
+<h1>Planning with values</h1>
+<p class="lede">How to find a good policy when the rules of the environment are known.</p>
+<h2>Symbols reused from Module 2</h2>
+<div class="scroll"><table>
+<tr><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>s, s′, a</td><td>State, next state, action</td></tr>
+<tr><td>π</td><td>A policy; π(a | s) is the probability of action a in state s</td></tr>
+<tr><td>P(s′ | s, a)</td><td>Probability of reaching s′ after taking a in s</td></tr>
+<tr><td>R(s, a, s′)</td><td>Reward for that move</td></tr>
+<tr><td>γ</td><td>Discount factor</td></tr>
+<tr><td>Return</td><td>Sum of discounted future rewards</td></tr>
+</table></div>
 <h2>Two kinds of value</h2>
 <ul>
-<li><b>V(s):</b> how good is it to <em>be</em> in this state?</li>
-<li><b>Q(s, a):</b> how good is it to <em>take this action</em> here, and then follow the policy?</li>
-<li><b>Why Q matters:</b> acting from Q needs only "pick the biggest". Acting from V needs to know where each action leads.</li>
-<li><b>Advantage:</b> A(s, a) = Q(s, a) − V(s). How much better than usual is this action?</li>
+<li>The <dfn>state value</dfn> V<sup>π</sup>(s) is the expected return when starting in s and following policy π.</li>
+<li>The <dfn>action value</dfn> Q<sup>π</sup>(s, a) is the expected return when taking action a in s first, and following π after that.</li>
+<li>An <dfn>optimal policy</dfn> has the highest possible expected return from every state. Its values are written V*(s) and Q*(s, a).</li>
+<li>With Q*, choosing is simple: in state s, take the action with the largest Q*(s, a).</li>
+<li>With V*, you also need P and R, to work out where each action leads.</li>
 </ul>
-<h2>Bellman, in words first</h2>
-<p class="key">The value of a state = the best action's immediate reward + the discounted value of where you land, averaged over chance.</p>
-<div class="eq">V*(s) = max<sub>a</sub> Σ<sub>s′</sub> P(s′ | s, a) [ R + γ V*(s′) ]</div>
-<div class="eq">Q*(s, a) = Σ<sub>s′</sub> P(s′ | s, a) [ R + γ max<sub>a′</sub> Q*(s′, a′) ]</div>
+<h2>The Bellman equation</h2>
+<p>Recall that a return equals the next reward plus γ times the return after it. Values follow the same pattern. The <dfn>Bellman equation</dfn> says that, under an optimal policy:</p>
+<p class="key">Value of a state = for the best action, the average of (reward now + γ × value of the next state).</p>
+<div class="eq">V*(s) = max<sub>a</sub> Σ<sub>s′</sub> P(s′ | s, a) [ R(s, a, s′) + γ V*(s′) ]</div>
 <ul>
-<li>The sum is an expectation over the next state.</li>
-<li>For a <em>fixed</em> policy, replace the max by an average over π(a | s). That version is the Bellman <b>expectation</b> equation.</li>
-<li>The star means "under the best possible policy".</li>
+<li>The bracket is the reward for one move plus the discounted value of where it leads.</li>
+<li>Σ with P averages the bracket over possible next states.</li>
+<li>max<sub>a</sub> selects the best action.</li>
 </ul>
-<h2>By hand: a three-cell corridor</h2>
-<p>Cells A, B, C. Stepping right from A or B costs 1. Stepping right from C pays 10 and ends. γ = 0.9. Start all values at 0 and apply Bellman to every cell at once.</p>
+<p>For action values, the first action a is fixed. Write a′ for an action taken in the next state s′. Then:</p>
+<div class="eq">Q*(s, a) = Σ<sub>s′</sub> P(s′ | s, a) [ R(s, a, s′) + γ max<sub>a′</sub> Q*(s′, a′) ]</div>
+<h2>Value iteration</h2>
+<p><dfn>Value iteration</dfn> finds V* by repetition. In the steps below, V(s) is the current guess at V*(s):</p>
+<ol><li>Start with a guess for every state, such as V(s) = 0.</li><li>Recompute every V(s) with the right-hand side of the Bellman equation, using the current guesses. One pass over all states is a <dfn>sweep</dfn>.</li><li>Repeat until the values stop changing. The process has then <dfn>converged</dfn>.</li></ol>
+<h3>By hand: a three-cell corridor</h3>
+<p>The cells are A, B, C, from left to right. Moving right from A or B gives reward −1. Moving right from C gives reward 10 and ends the game. Moving left gives −1, and from A leaves you in A. Moves always succeed, and γ = 0.9.</p>
+<p>Moving right is best, or tied for best, in every cell after every sweep. The table shows its value.</p>
 <div class="scroll"><table class="num">
 <tr><th>Sweep</th><th>V(A)</th><th>V(B)</th><th>V(C)</th></tr>
 <tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>
@@ -210,244 +331,355 @@
 <tr><td>2</td><td>−1 + 0.9×(−1) = −1.9</td><td>−1 + 0.9×10 = 8</td><td>10</td></tr>
 <tr><td>3</td><td>−1 + 0.9×8 = 6.2</td><td>8</td><td>10</td></tr>
 </table></div>
-<p>Information about the prize travels backwards one cell per sweep. This is <b>value iteration</b>.</p>
-<h2>Lab: gridworld value iteration</h2>
+<p>Each sweep carries information about the final reward one cell further back.</p>
+<h2>Lab: value iteration on a grid</h2>
 <ul>
-<li>Exits pay +1 and −1. The dark cell is a wall. "Slip" is the chance of veering to either side.</li>
-<li>Press <b>One sweep</b> and watch value spread. Click a cell to see its calculation.</li>
+<li>The agent moves up, right, down or left. Moving into a wall or the edge leaves it in place.</li>
+<li>The two <dfn>exits</dfn> end the game. Their values are fixed at +1 and −1. The plain cell without a number is a wall.</li>
+<li><dfn>Slip probability</dfn>: the chance that the agent moves at right angles to the direction it chose, split equally between the two sides.</li>
+<li><dfn>Living reward</dfn>: the reward added on every move. A negative number penalises each move.</li>
+<li>Each cell shows its value V and, after one sweep, an arrow for the best action. Click a cell to see Q, the action value, for each action and how it is calculated.</li>
 </ul>
-<p class="predict"><b>Predict:</b> if every step costs a lot (living reward −2), what will the agent do near the −1 exit?</p>
+<p class="predict"><b>Predict:</b> with a living reward of −2, what will the agent do beside the −1 exit?</p>
 <div class="lab" id="lab-grid"></div>
-<h2>Planning or learning?</h2>
-<div class="scroll"><table>
-<tr><th></th><th>Planning</th><th>Learning</th></tr>
-<tr><td>Knows P and R?</td><td>Yes</td><td>No, only sees samples</td></tr>
-<tr><td>Methods</td><td>Value iteration, policy iteration</td><td>Monte Carlo, TD, Q-learning, policy gradients</td></tr>
-<tr><td>Needs exploration?</td><td>No</td><td>Yes</td></tr>
-<tr><td>Typical situation</td><td>Rules are written down, or demand can be simulated well</td><td>Only interactions with the real system are available</td></tr>
-</table></div>
+<h2>Planning compared with learning</h2>
 <ul>
-<li><b>Policy iteration:</b> evaluate the current policy, make it greedy, repeat.</li>
-<li><b>Model-based RL:</b> learn P and R from data, then plan. Often more data-efficient, but errors in the model get exploited.</li>
+<li>Planning uses known dynamics. The methods in the next module learn from observed states, actions and rewards, without knowing P and R.</li>
+<li><dfn>Policy iteration</dfn> is another planning method. It computes the values of the current policy, switches to the best action under those values, and repeats.</li>
+<li><dfn>Dynamic programming</dfn> is the family of planning methods that includes value iteration and policy iteration.</li>
+<li><dfn>Model-based RL</dfn> estimates P and R from data, then plans with the estimates.</li>
+<li><dfn>Model-free RL</dfn> learns values or a policy without estimating P and R.</li>
 </ul>
 <h2>Check yourself</h2>
-<details class="q"><summary>What does the Bellman equation say in plain language?</summary><p>"To judge where we are now, add what we earn this step to how good a position it leaves us in. We can work backwards from outcomes to score every situation."</p></details>
-<details class="q"><summary>Why does value iteration converge when γ &lt; 1?</summary><p>Each sweep shrinks the largest error by at least a factor of γ. It is a contraction, so it converges to one fixed point.</p></details>
-<details class="q"><summary>If it is so good, why not always use it?</summary><p>It needs the transition model, and it visits every state. States grow exponentially with the number of variables: the <b>curse of dimensionality</b>.</p></details>
+<details class="q"><summary>What does the Bellman equation say in plain language?</summary><p>The value of where you are is the reward for the best next move plus the discounted value of where that move takes you, averaged over chance.</p></details>
+<details class="q"><summary>Why does value iteration converge when γ is below 1?</summary><p>Call the error of a state the difference between its guess and V*. Each sweep multiplies the largest error by at most γ. Repeated multiplication by a number below 1 sends it towards 0.</p></details>
+<details class="q"><summary>Why is value iteration not always practical?</summary><p>It needs P and R, and it visits every state. The number of states multiplies with each variable added to the state, which is called the <dfn>curse of dimensionality</dfn>.</p></details>
 </section>
 
 <section class="mod" id="learning" data-title="Learning from experience" data-min="40">
 <h1>Learning from experience</h1>
-<p class="lede">No known rules now, only samples of (state, action, reward, next state). This is where Q-learning lives.</p>
-<h2>Two ways to estimate a value</h2>
+<p class="lede">How to find a good policy when the rules are unknown, using only what happens when you act.</p>
+<h2>Symbols reused from earlier modules</h2>
 <div class="scroll"><table>
-<tr><th></th><th>Monte Carlo</th><th>Temporal difference (TD)</th></tr>
-<tr><td>Target</td><td>The full return actually observed</td><td>One reward + your current estimate of the rest</td></tr>
-<tr><td>Updates</td><td>At the end of the episode</td><td>Every step</td></tr>
-<tr><td>Bias / variance</td><td>Unbiased, high variance</td><td>Biased while estimates are wrong, lower variance</td></tr>
-<tr><td>Analogy</td><td>Score the drive home on arrival</td><td>Revise your arrival estimate at each junction</td></tr>
+<tr><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>s, a, s′, a′</td><td>State, action, next state, action in the next state</td></tr>
+<tr><td>r</td><td>The reward received after taking a in s</td></tr>
+<tr><td>γ</td><td>Discount factor</td></tr>
+<tr><td>Return</td><td>Sum of discounted future rewards</td></tr>
+<tr><td>V(s)</td><td>In this module, the current <em>estimate</em> of a state value</td></tr>
+<tr><td>Q(s, a)</td><td>In this module, the current <em>estimate</em> of an action value</td></tr>
+<tr><td>ε-greedy</td><td>Random action with probability ε; otherwise the action with the largest Q</td></tr>
+<tr><td>Greedy policy</td><td>Always the action with the largest Q</td></tr>
 </table></div>
-<p><b>Bootstrapping</b> in RL means updating an estimate using another estimate. It is unrelated to the statistical bootstrap.</p>
-<h2>The Q-learning update, decoded</h2>
-<div class="eq">Q(s,a) ← Q(s,a) + α [ <span class="t1">r + γ max<sub>a′</sub> Q(s′,a′)</span> − <span class="t2">Q(s,a)</span> ]</div>
+<h2>More terms</h2>
 <ul>
-<li><b class="t1">Target:</b> what one step of experience says the value should be.</li>
-<li><b class="t2">Old estimate:</b> what you believed.</li>
-<li><b>Bracket:</b> the <b>TD error</b>, δ. Positive means "better than expected".</li>
-<li><b>α:</b> learning rate. Move a fraction of the way to the target.</li>
-<li><b>max:</b> assume you act greedily from s′ onwards, whatever you really do next.</li>
+<li>An <dfn>episode</dfn> is one complete run from a starting state to an end, such as one game.</li>
+<li>A <dfn>target</dfn> is the number an estimate is moved towards.</li>
+<li>The <dfn>learning rate</dfn>, written α ("alpha"), is a number from 0 to 1. It is the fraction of the distance to the target moved in one update.</li>
+<li>Every method here uses the same update: new estimate = old estimate + α × (target − old estimate).</li>
+<li>An estimator has <dfn>bias</dfn> if its average differs from the true value. It is <dfn>unbiased</dfn> if the two are equal.</li>
+<li><dfn>Variance</dfn> measures how much an estimate changes from one sample of data to another.</li>
 </ul>
-<p class="key"><b>It has the shape of a gradient step.</b> Take the squared error ½(target − Q)², hold the target fixed, and take a gradient step on Q. You get exactly this rule. The catch is that the target itself moves as Q changes.</p>
+<h2>Two choices of target</h2>
+<p>Suppose we are estimating V(s) for a fixed policy.</p>
+<ul>
+<li><dfn>Monte Carlo</dfn> uses the return actually observed from s to the end of the episode.</li>
+<li><dfn>Temporal difference learning</dfn> (TD) uses r + γ V(s′): the next reward plus the discounted estimate for the next state.</li>
+<li>Updating one estimate using another estimate, as TD does, is called <dfn>bootstrapping</dfn>. The statistical method of the same name is unrelated.</li>
+</ul>
+<div class="scroll"><table>
+<tr><th></th><th>Monte Carlo</th><th>TD</th></tr>
+<tr><td>When it can update</td><td>At the end of the episode</td><td>After every step</td></tr>
+<tr><td>Bias of the target</td><td>Unbiased</td><td>Biased while V(s′) is inaccurate</td></tr>
+<tr><td>Variance of the target</td><td>Higher: it includes the randomness of every later step</td><td>Usually lower: it includes the randomness of one step</td></tr>
+<tr><td>Comparison: estimating travel time</td><td>Wait until you arrive</td><td>Revise the estimate at each junction</td></tr>
+</table></div>
+<h2>Q-learning</h2>
+<p><dfn>Q-learning</dfn> estimates action values. Its target is the next reward plus the discounted value of the best next action, according to current estimates:</p>
+<div class="eq">target = r + γ max<sub>a′</sub> Q(s′, a′)</div>
+<p>If s′ ends the episode there are no later rewards, so the target is just r.</p>
+<p>The <dfn>TD error</dfn>, written δ ("delta"), is the target minus the old estimate:</p>
+<div class="eq">δ = r + γ max<sub>a′</sub> Q(s′, a′) − Q(s, a)</div>
+<p>The update moves the estimate by the fraction α of that error:</p>
+<div class="eq">Q(s, a) ← Q(s, a) + α δ</div>
+<ul>
+<li>If δ is positive, the result was better than estimated and Q(s, a) rises.</li>
+<li>If δ is negative, the result was worse and Q(s, a) falls.</li>
+</ul>
 <h3>Lab: one update</h3>
+<p>"Best next Q" is max<sub>a′</sub> Q(s′, a′).</p>
 <div class="lab" id="lab-update"></div>
-<h2>SARSA and Q-learning</h2>
-<div class="scroll"><table>
-<tr><th></th><th>SARSA</th><th>Q-learning</th></tr>
-<tr><td>Target uses</td><td>Q(s′, the action actually taken next)</td><td>max over next actions</td></tr>
-<tr><td>Learns the value of</td><td>The policy being followed, exploration included</td><td>The greedy policy</td></tr>
-<tr><td>Type</td><td><b>On-policy</b></td><td><b>Off-policy</b></td></tr>
-</table></div>
-<ul><li><b>On-policy:</b> learn about the policy that generates the data.</li><li><b>Off-policy:</b> learn about one policy from data generated by another. This is what makes replaying old logs possible.</li></ul>
-<h3>Lab: cliff walking</h3>
-<p>Each step costs 1. Falling off the cliff costs 100 and returns you to the start. Episodes end at the goal.</p>
-<p class="predict"><b>Predict:</b> which algorithm takes the safer route, and which earns more <em>while still exploring</em>?</p>
-<div class="lab" id="lab-cliff"></div>
-<ul><li>Q-learning typically learns the short route along the edge, because it assumes no exploratory slips.</li><li>SARSA typically keeps away, because it accounts for its own random moves.</li><li>If ε shrinks to 0 gradually, the two agree. Business reading: if exploration mistakes are costly, learn the value of what you really do.</li></ul>
-<h2>When Q-learning converges</h2>
-<ul><li>Every state-action pair must keep being tried.</li><li>The learning rate must decay suitably.</li><li>That guarantee is for <b>tables</b>. With function approximation, it does not hold in general.</li></ul>
-<h2>Beyond tables: Pacman with features</h2>
+<h2>SARSA</h2>
+<p><dfn>SARSA</dfn> is named after the five quantities it uses: s, a, r, s′, a′. Its target uses the action a′ that the agent really takes next, including random exploratory actions:</p>
+<div class="eq">target = r + γ Q(s′, a′)</div>
+<p>Two terms describe the difference. The <dfn>behaviour policy</dfn> is the policy that chooses the actions and so produces the data.</p>
 <ul>
-<li><b>Table:</b> one entry per (state, action). Fine on a tiny board. A full board has far too many states, and similar states share nothing.</li>
-<li><b>Features:</b> Q(s,a) = w₁f₁(s,a) + w₂f₂(s,a) + … Learning about one ghost now transfers to similar situations.</li>
+<li><dfn>On-policy</dfn> methods learn the values of the behaviour policy itself. SARSA is on-policy.</li>
+<li><dfn>Off-policy</dfn> methods learn the values of a different policy. Q-learning is off-policy: it explores, but learns values for the greedy policy.</li>
 </ul>
-<div class="eq">w<sub>i</sub> ← w<sub>i</sub> + α δ f<sub>i</sub>(s,a)</div>
+<h3>Lab: cliff walking</h3>
+<ul>
+<li>The agent walks from Start to Goal. Each move gives reward −1.</li>
+<li>Stepping onto the cliff gives −100 and returns the agent to Start. An episode ends at Goal. There is no discounting (γ = 1).</li>
+<li>Both algorithms behave ε-greedily. The lab trains each for 500 episodes, 30 times, and averages the results.</li>
+<li>The map shows the greedy route under the averaged Q. The chart shows reward earned during training, random moves included.</li>
+</ul>
+<p class="predict"><b>Predict:</b> which algorithm takes the route further from the cliff? Which earns more during training?</p>
+<div class="lab" id="lab-cliff"></div>
+<ul><li>Q-learning usually learns the short route beside the cliff. Its target assumes the best next action, so it ignores the chance of a random step over the edge.</li><li>SARSA usually stays further away. Its target includes random steps.</li><li>If ε is slowly reduced to 0, both can learn the shortest route.</li></ul>
+<h2>When Q-learning converges</h2>
+<ul><li>Here, to <b>converge</b> means that Q(s, a) approaches the optimal action values Q*(s, a).</li><li>With a table holding one estimate per state and action, it converges if every state-action pair keeps being tried and the learning rates are reduced in the right way.</li><li>"The right way" means that, for each pair, the learning rates add up to infinity but their squares add up to a finite number. An example is 1/k for the k-th update.</li></ul>
+<h2>When a table is too big</h2>
+<ul>
+<li>A <dfn>tabular</dfn> method stores one number for each state-action pair. In Pacman there are too many combinations of player, dots and ghosts, and learning about one tells you nothing about another.</li>
+<li><dfn>Function approximation</dfn> computes Q(s, a) from a formula with a smaller set of adjustable numbers, called <dfn>weights</dfn>.</li>
+<li>Let f<sub>i</sub>(s, a) be the i-th feature: a number describing the state and action. Let w<sub>i</sub> be its weight. The simplest formula is a weighted sum:</li>
+</ul>
+<div class="eq">Q(s, a) = w<sub>1</sub> f<sub>1</sub>(s, a) + w<sub>2</sub> f<sub>2</sub>(s, a) + …</div>
+<p>With the same TD error δ and learning rate α, each weight moves in proportion to its feature:</p>
+<div class="eq">w<sub>i</sub> ← w<sub>i</sub> + α δ f<sub>i</sub>(s, a)</div>
+<p class="key">A <dfn>gradient</dfn> is the list of slopes of a quantity with respect to each adjustable number. Take the squared error ½ (target − Q(s, a))² and treat the target as a constant. Moving the weights a small amount against its gradient reduces the error, and that gives the rule above. In reality the target also changes as the weights change.</p>
 <h3>Worked update</h3>
 <ul>
-<li>Features for this move: closeness to a dot = 0.5, ghost one step away = 1. Weights: 3 and −2. So Q = 1.5 − 2 = <b>−0.5</b>.</li>
-<li>The ghost catches you: r = −200, episode over, so the target is −200.</li>
-<li>δ = −200 − (−0.5) = <b>−199.5</b>. With α = 0.01:</li>
-<li>dot weight: 3 + 0.01 × (−199.5) × 0.5 = <b>2.0025</b></li>
-<li>ghost weight: −2 + 0.01 × (−199.5) × 1 = <b>−3.995</b></li>
-<li>The agent now fears <em>all</em> nearby ghosts more. It also likes dots a bit less, which is the price of shared weights.</li>
+<li>Feature 1 is closeness to a dot: f<sub>1</sub> = 0.5, with weight w<sub>1</sub> = 3. Feature 2 is 1 if a ghost is one step away: f<sub>2</sub> = 1, with weight w<sub>2</sub> = −2.</li>
+<li>So Q = 3 × 0.5 − 2 × 1 = <b>−0.5</b>.</li>
+<li>The ghost catches the player: r = −200 and the episode ends, so the target is −200.</li>
+<li>δ = −200 − (−0.5) = <b>−199.5</b>. Use α = 0.01.</li>
+<li>w<sub>1</sub> becomes 3 + 0.01 × (−199.5) × 0.5 = <b>2.0025</b>.</li>
+<li>w<sub>2</sub> becomes −2 + 0.01 × (−199.5) × 1 = <b>−3.995</b>.</li>
+<li>Q is now lower for every action near a ghost, since they share w<sub>2</sub>. The dot weight fell too, although dots did not cause the loss: an update changes the weight of every feature that is not 0.</li>
 </ul>
 <h2>Check yourself</h2>
-<details class="q"><summary>Why is Q-learning off-policy?</summary><p>Its target uses the greedy next action, while the behaviour that gathers data can be anything that explores enough.</p></details>
-<details class="q"><summary>Is it model-free or model-based?</summary><p>Model-free. It never estimates transition probabilities; samples stand in for the expectation.</p></details>
-<details class="q"><summary>What does δ = 0 on average mean?</summary><p>The estimates satisfy the Bellman equation in expectation: no systematic surprise remains.</p></details>
-<details class="q"><summary>Summarise Q-learning in plain language.</summary><p>"It keeps a score for each action in each situation. After each step it compares that score with the reward received plus the best score available next, and nudges it towards that. Given enough exploration, the scores converge to the long-run values and you act by choosing the highest."</p></details>
+<details class="q"><summary>Why is Q-learning off-policy?</summary><p>Its target uses the best next action, while the behaviour policy that produces the data sometimes takes other actions to explore.</p></details>
+<details class="q"><summary>Is Q-learning model-free or model-based?</summary><p>Model-free. It never estimates the transition probabilities P or the reward function R.</p></details>
+<details class="q"><summary>What does it mean if δ averages 0 for every state and action?</summary><p>The estimates satisfy the Bellman equation for action values, so in a table they equal Q*.</p></details>
+<details class="q"><summary>Summarise Q-learning in plain language.</summary><p>Keep a score for each action in each situation. After each step, compare the score with the reward received plus the discounted best score available next, and move the score part of the way towards that.</p></details>
 </section>
 
-<section class="mod" id="deep" data-title="Deep RL" data-min="30">
-<h1>Deep RL</h1>
-<p class="lede">Same ideas, with a neural network in place of the table. The focus here is why each method exists and how it fails.</p>
-<h2>DQN: Q-learning with a network</h2>
+<section class="mod" id="deep" data-title="Neural networks in RL" data-min="30">
+<h1>Neural networks in RL</h1>
+<p class="lede">Methods for problems that are too large for a table and too complex for a weighted sum of features.</p>
+<h2>Symbols reused from earlier modules</h2>
 <div class="scroll"><table>
-<tr><th>Problem</th><th>Fix</th></tr>
-<tr><td>Consecutive samples are correlated</td><td><b>Replay buffer:</b> store transitions and train on random batches</td></tr>
-<tr><td>The target moves with every update</td><td><b>Target network:</b> a lagged copy supplies the target</td></tr>
-<tr><td>max over noisy estimates is too optimistic</td><td><b>Double DQN:</b> one network picks the action, the other scores it</td></tr>
+<tr><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>s, a, s′, a′</td><td>State, action, next state, action in the next state</td></tr>
+<tr><td>r, γ</td><td>Reward; discount factor</td></tr>
+<tr><td>G</td><td>Return: sum of discounted rewards from a given step onwards</td></tr>
+<tr><td>V(s), Q(s, a)</td><td>State value and action value, or estimates of them</td></tr>
+<tr><td>π(a | s)</td><td>Policy: probability of action a in state s</td></tr>
+<tr><td>E[X]</td><td>Expected (average) value of X</td></tr>
 </table></div>
-<p class="key"><b>Deadly triad:</b> function approximation + bootstrapping + off-policy data can make values diverge. DQN has all three, and replay and target networks only tame it.</p>
-<ul><li>Suits <b>discrete</b> actions, since it needs a max over them.</li></ul>
-<h2>Policy gradients: adjust the policy directly</h2>
-<div class="eq">∇J = E[ ∇ log π(a | s) × (G − b) ]</div>
+<h2>More terms</h2>
 <ul>
-<li><b>In words:</b> make actions that did better than expected more likely, and the rest less likely.</li>
-<li>G is the return, b is a <b>baseline</b>, usually V(s). The baseline cuts variance without adding bias, provided it does not depend on the action.</li>
-<li><b>REINFORCE</b> is the simplest version: play an episode, then apply this rule.</li>
-<li>Handles continuous actions and random policies. Costs a lot of data, since each batch is on-policy.</li>
+<li>A <dfn>neural network</dfn> is a function with many adjustable numbers, called <dfn>parameters</dfn>. Together they are written θ ("theta").</li>
+<li>The gradient with respect to θ, the list of slopes for each parameter, is written ∇<sub>θ</sub>. Moving θ a small amount along the gradient increases the quantity.</li>
+<li><dfn>Deep RL</dfn> is RL in which a neural network represents values, a policy, or both.</li>
+<li>Actions are <dfn>discrete</dfn> if they come from a list, such as left or right. They are <dfn>continuous</dfn> if they can be any number in a range, such as a steering angle.</li>
+</ul>
+<h2>Deep Q-networks</h2>
+<p>A <dfn>deep Q-network</dfn> (DQN) is Q-learning in which a neural network computes Q(s, a). Three difficulties arise, each with a standard remedy:</p>
+<div class="scroll"><table>
+<tr><th>Difficulty</th><th>Remedy</th></tr>
+<tr><td>Consecutive steps are similar, so training on them in order is unstable</td><td><dfn>Replay buffer</dfn>: store past steps (s, a, r, s′) and train on random samples of them</td></tr>
+<tr><td>The target r + γ max<sub>a′</sub> Q(s′, a′) changes whenever the network changes</td><td><dfn>Target network</dfn>: a copy of the network, updated less often, that computes the target</td></tr>
+<tr><td>Estimates contain errors, and the max tends to select those that are too high</td><td><dfn>Double DQN</dfn>: one network selects a′ and the other supplies its value</td></tr>
+</table></div>
+<p class="key">The <dfn>deadly triad</dfn> is the combination of function approximation, bootstrapping and off-policy learning (all defined in Module 4). Together they can make the estimates grow without limit. DQN uses all three. Its remedies reduce this risk but do not remove it.</p>
+<p>DQN suits discrete actions, because max<sub>a′</sub> is found by comparing every action.</p>
+<h2>Policy gradients</h2>
+<p>Instead of learning values and choosing the best action, a method can adjust the policy directly. Four definitions are needed:</p>
+<ul>
+<li>π<sub>θ</sub>(a | s) is a policy computed by a network with parameters θ.</li>
+<li>J(θ) is the expected return when following that policy.</li>
+<li>b(s) is a <dfn>baseline</dfn>: a reference level that returns are compared with, usually an estimate of V(s).</li>
+<li>ln is the natural logarithm. Moving θ along ∇<sub>θ</sub> ln π<sub>θ</sub>(a | s) makes action a more likely in s.</li>
+</ul>
+<p>A <dfn>policy gradient</dfn> method moves θ along an estimate of the gradient of J. Up to a constant factor, and with the usual treatment of discounting, that gradient is:</p>
+<div class="eq">∇<sub>θ</sub> J(θ) ≈ E[ ∇<sub>θ</sub> ln π<sub>θ</sub>(a | s) × ( G − b(s) ) ]</div>
+<ul>
+<li>If the return G is above the baseline, action a becomes more likely. If below, less likely.</li>
+<li>The baseline does not change the average of this expression, as long as it does not depend on the action. A good baseline lowers its variance.</li>
+<li><dfn>REINFORCE</dfn> is the simplest version: play a full episode, then update using the returns observed.</li>
+<li>Policy gradients can handle continuous actions, because they need no max over actions.</li>
 </ul>
 <h3>Lab: one policy-gradient step</h3>
-<p class="predict"><b>Predict:</b> both actions pay positive rewards (A pays 8, B pays 10). With no baseline, what happens to A's probability after A is sampled?</p>
-<div class="lab" id="lab-pg"></div>
-<h2>Actor-critic and PPO</h2>
 <ul>
-<li><b>Actor:</b> the policy. <b>Critic:</b> a value estimate that judges the actor's moves.</li>
-<li>The critic replaces the noisy return with an estimated <b>advantage</b>, often built from TD errors. Less variance, some bias.</li>
-<li><b>PPO:</b> actor-critic that clips the incentive to move far from the previous policy in one update. A robust common default.</li>
-<li><b>SAC:</b> off-policy actor-critic with an entropy bonus for exploration. Common for continuous control.</li>
+<li>There is one state and two actions. A always pays 8 and B always pays 10.</li>
+<li>The policy has two parameters, θ<sub>A</sub> and θ<sub>B</sub>, both starting at 0. It uses <dfn>softmax</dfn>, which turns numbers into probabilities: P(A) = e<sup>θ<sub>A</sub></sup> / (e<sup>θ<sub>A</sub></sup> + e<sup>θ<sub>B</sub></sup>), and P(B) = 1 − P(A). Here e ≈ 2.718 is the base of the natural logarithm.</li>
+<li><dfn>Step size</dfn>: how far θ moves in one update.</li>
 </ul>
-<h2>Which family?</h2>
+<p class="predict"><b>Predict:</b> with no baseline, what happens to P(A) after A is chosen?</p>
+<div class="lab" id="lab-pg"></div>
+<h2>Actor-critic methods</h2>
+<ul>
+<li>The <dfn>advantage</dfn> of an action is Q(s, a) − V(s): how much better it is than the policy's average in that state.</li>
+<li>An <dfn>actor-critic</dfn> method learns two things. The <dfn>actor</dfn> is the policy. The <dfn>critic</dfn> is a value estimate, used to estimate advantages.</li>
+<li>The estimated advantage replaces G − b(s) in the policy gradient. This lowers variance, but adds bias if the critic is inaccurate.</li>
+<li><dfn>Proximal policy optimisation</dfn> (PPO) is an actor-critic method that removes the incentive to change action probabilities by more than a set ratio in one round of updates. It is on-policy: it learns from data collected by the current or very recent policy.</li>
+<li><dfn>Soft actor-critic</dfn> (SAC) is off-policy. It also rewards <dfn>entropy</dfn>, a measure of how random the policy is, to encourage exploration. It is often used for continuous actions.</li>
+</ul>
+<h2>Which method for which situation?</h2>
+<p>Besides methods already defined, the table uses two more terms. <dfn>Mathematical optimisation</dfn> means finding the best decisions from a mathematical model, subject to <dfn>constraints</dfn>: limits that must not be broken.</p>
 <div class="scroll"><table>
-<tr><th>Situation</th><th>Start with</th></tr>
-<tr><td>No carryover, quick reward</td><td>Contextual bandit</td></tr>
-<tr><td>Small, known dynamics</td><td>Dynamic programming</td></tr>
+<tr><th>Situation</th><th>Reasonable first choice</th></tr>
+<tr><td>Actions do not affect later situations</td><td>Contextual bandit</td></tr>
+<tr><td>Few states, known dynamics</td><td>Dynamic programming</td></tr>
 <tr><td>Discrete actions, good simulator</td><td>DQN or PPO</td></tr>
 <tr><td>Continuous actions, good simulator</td><td>PPO or SAC</td></tr>
-<tr><td>Logs only, no experimentation</td><td>Supervised baseline, then offline RL with care</td></tr>
-<tr><td>Known model, hard constraints</td><td>Optimisation or model predictive control first</td></tr>
+<tr><td>Only logged data</td><td>Imitate the past decisions first, then try offline RL (Module 6)</td></tr>
+<tr><td>Known dynamics, strict constraints</td><td>Mathematical optimisation</td></tr>
 </table></div>
-<h2>Why deep RL often fails in business</h2>
-<ul><li><b>Data hungry:</b> millions of interactions are easy in a simulator and rare with customers.</li><li><b>Simulator gap:</b> the policy exploits simulator errors.</li><li><b>Unstable:</b> results vary by seed and tuning.</li><li><b>Costly mistakes:</b> exploration touches real people and money.</li><li><b>Hard to explain</b> and hard to evaluate offline.</li></ul>
+<h2>Practical difficulties</h2>
+<ul><li><b>Data.</b> Deep RL may need millions of steps, which is feasible in a simulator but rarely with real users.</li><li><b>Simulator errors.</b> A policy can exploit mistakes in the simulator and then perform badly in reality.</li><li><b>Instability.</b> Results can differ greatly between training runs that differ only in their random numbers.</li><li><b>Cost of exploration.</b> Exploring in a live system affects real people or equipment.</li><li><b>Evaluation.</b> It is hard to know how a policy will perform before using it (Module 6).</li></ul>
 <h2>Check yourself</h2>
-<details class="q"><summary>DQN or policy gradient for a continuous price?</summary><p>Policy gradient family handles it directly. But discretising to ten price points with a simpler method is often better.</p></details>
-<details class="q"><summary>What does the critic buy you?</summary><p>Lower-variance updates, and learning before the episode ends.</p></details>
+<details class="q"><summary>Would you use DQN or a policy gradient to choose a price from a continuous range?</summary><p>A policy gradient handles it directly. A simpler alternative is to allow only a list of prices, such as ten, and use a method for discrete actions.</p></details>
+<details class="q"><summary>What does a critic add to REINFORCE?</summary><p>Lower-variance updates, and the ability to learn before the episode ends.</p></details>
 </section>
 
 <section class="mod" id="offline" data-title="Learning from logged data" data-min="20">
 <h1>Learning from logged data</h1>
-<p class="lede">How can you tell whether a new policy is better before you launch it?</p>
-<h2>Three words that get confused</h2>
+<p class="lede">How can you tell whether a new policy is better before you use it?</p>
+<h2>Symbols and terms</h2>
+<p>Suppose an old policy made decisions and the results were recorded. As in a contextual bandit, each decision had a context, an action and a reward, and did not affect later contexts.</p>
 <div class="scroll"><table>
-<tr><th>Term</th><th>Meaning</th></tr>
-<tr><td>Off-policy learning</td><td>Learn about one policy from another's data. You may still collect more</td></tr>
-<tr><td>Offline RL</td><td>Learn a policy from a fixed dataset with no new interaction</td></tr>
-<tr><td>Off-policy evaluation (OPE)</td><td>Estimate a policy's value from another's logs</td></tr>
+<tr><th>Symbol or term</th><th>Meaning</th></tr>
+<tr><td>M</td><td>The number of recorded decisions</td></tr>
+<tr><td>i</td><td>The number of one decision, from 1 to M</td></tr>
+<tr><td>x<sub>i</sub>, a<sub>i</sub>, r<sub>i</sub></td><td>The context, action and reward of decision i</td></tr>
+<tr><td>π<sub>old</sub>(a | x)</td><td>Probability that the old policy chose action a in context x</td></tr>
+<tr><td>π<sub>new</sub>(a | x)</td><td>The same for the new policy we want to judge</td></tr>
+<tr><td><dfn>Propensity</dfn></td><td>The probability with which the recorded action was chosen: π<sub>old</sub>(a<sub>i</sub> | x<sub>i</sub>)</td></tr>
+<tr><td><dfn>Value of a policy</dfn></td><td>Its average reward per decision, if it were used</td></tr>
+<tr><td><dfn>Off-policy evaluation</dfn></td><td>Estimating the value of one policy from data produced by another</td></tr>
 </table></div>
-<h2>Inverse propensity weighting</h2>
-<div class="eq">V̂<sub>IPS</sub> = (1/n) Σ r<sub>i</sub> × π<sub>new</sub>(a<sub>i</sub> | x<sub>i</sub>) / π<sub>old</sub>(a<sub>i</sub> | x<sub>i</sub>)</div>
+<p>Recall that offline RL means learning a policy from logged data alone. Off-policy evaluation judges a given policy; offline RL searches for one.</p>
+<h2>Inverse propensity scoring</h2>
+<p>The old policy chose some actions more often than the new policy would, and others less often. <dfn>Inverse propensity scoring</dfn> (IPS) corrects for this by giving each recorded decision a <dfn>weight</dfn>:</p>
+<div class="eq">w<sub>i</sub> = π<sub>new</sub>(a<sub>i</sub> | x<sub>i</sub>) / π<sub>old</sub>(a<sub>i</sub> | x<sub>i</sub>)</div>
+<p>The IPS estimate of the new policy's value is the average of weight times reward:</p>
+<div class="eq">V̂<sub>IPS</sub> = (1 / M) Σ<sub>i=1..M</sub> w<sub>i</sub> r<sub>i</sub></div>
 <ul>
-<li><b>In words:</b> reweight logged outcomes so they look as though the new policy had produced them.</li>
-<li><b>Example:</b> an action logged 20% of the time that the new policy always takes counts 5 times.</li>
-<li><b>Requires overlap:</b> every action the new policy may take had positive logged probability.</li>
-<li><b>Requires true propensities</b> and no hidden confounders. A randomised bandit gives you both, <em>if the probabilities were logged</em>.</li>
+<li><b>Example:</b> the old policy took an action 20% of the time in some context, and the new policy always takes it. Each such record gets weight 1 / 0.2 = 5.</li>
+<li><dfn>Overlap</dfn>: every action the new policy might take must have had a positive propensity. IPS needs this.</li>
+<li>A <dfn>confounder</dfn> is something that affected both the chosen action and the reward. IPS also needs every confounder to be part of the recorded context. If the old policy chose at random with recorded probabilities that depend only on x, this holds.</li>
 </ul>
-<h2>Lab: a discount policy evaluated from logs</h2>
-<p>Discounts help both groups: new customers 5% → 12%, returning customers 30% → 32%. The new policy discounts new customers only, and its true conversion rate is 21%. Set how the <em>old</em> policy assigned discounts.</p>
-<p class="predict"><b>Predict:</b> if the old policy mostly discounted new customers, will discounts look helpful in the raw averages?</p>
-<div class="lab" id="lab-ope"></div>
-<ul><li>At the default settings the simple averages land near the truth only because the old policy resembles the new one. Try 0.30 and 0.70: they miss, while IPS stays centred.</li><li>The raw comparison can reverse the truth. That is <b>Simpson's paradox</b>: the old policy targeted groups with different baseline rates.</li><li>Push the propensities to 0.05 and 0.95 (against the new policy). IPS stays unbiased but becomes very noisy. <b>Effective sample size</b> shows how few rows carry the estimate.</li></ul>
-<h2>The estimators</h2>
+<h2>Other estimators</h2>
+<p>Recall that bias is the difference between an estimate's average and the truth, and variance is how much the estimate changes between samples. An estimate is <dfn>consistent</dfn> if it approaches the truth as the data grows.</p>
 <div class="scroll"><table>
-<tr><th>Estimator</th><th>Idea</th><th>Trade-off</th></tr>
-<tr><td>Direct method</td><td>Model r(x, a), then average over the new policy's actions</td><td>Low variance, biased if the model is wrong</td></tr>
-<tr><td>IPS</td><td>Reweight by propensity</td><td>Unbiased, high variance</td></tr>
-<tr><td>SNIPS</td><td>IPS divided by the sum of weights</td><td>Slight bias, steadier</td></tr>
-<tr><td>Doubly robust</td><td>Model + IPS correction of its errors</td><td>Consistent if <em>either</em> model or propensities are right</td></tr>
+<tr><th>Estimator</th><th>Method</th><th>Properties</th></tr>
+<tr><td>IPS</td><td>As above</td><td>Unbiased under the conditions above; variance can be high</td></tr>
+<tr><td><dfn>Self-normalised IPS</dfn> (SNIPS)</td><td>Σ w<sub>i</sub> r<sub>i</sub> divided by Σ w<sub>i</sub>, instead of by M</td><td>Small bias, usually lower variance</td></tr>
+<tr><td><dfn>Direct method</dfn></td><td>Fit a model of expected reward r(x, a), then average its predictions for the new policy's actions</td><td>Low variance; biased if the model is wrong</td></tr>
+<tr><td><dfn>Doubly robust</dfn></td><td>Direct method, plus an IPS-weighted correction for the model's errors</td><td>Given overlap, consistent if either the model or the propensities are right</td></tr>
 </table></div>
-<h2>Why sequences make this hard</h2>
-<ul><li>In an MDP the weight is a <b>product</b> over steps. Twenty steps with ratio 2 gives a weight of over a million. Variance explodes with horizon.</li>
-<li><b>Offline RL's trap:</b> the max in Q-learning picks actions rarely seen in the data, whose values are guesses. With no new data, nothing corrects them. This is <b>extrapolation error</b>.</li>
-<li><b>Fix:</b> stay close to the data. Penalise values of unseen actions (<b>CQL</b>) or restrict to actions the old policy might take (<b>BCQ</b>).</li>
-<li><b>Always compare</b> with behaviour cloning (imitate the old policy) and the old policy itself.</li></ul>
-<h2>A safe evaluation sequence</h2>
-<ol><li>Simulate or backtest, knowing the limits.</li><li>OPE with confidence intervals, overlap and effective sample size.</li><li>Shadow mode: log what it would have done.</li><li>Small randomised test with guardrails and a kill switch.</li><li>Ramp up, keeping a holdout and an exploration floor.</li></ol>
+<p>The <dfn>effective sample size</dfn> is (Σ w<sub>i</sub>)² / Σ w<sub>i</sub>². It is roughly the number of equally weighted records that would give the same precision. If a few records have very large weights, it is far below M.</p>
+<h2>Lab: judging a coupon policy from records</h2>
+<p>A shop can give a customer a coupon or not. The reward is 1 if the customer buys and 0 otherwise. The true probabilities of buying are:</p>
+<div class="scroll"><table class="num">
+<tr><th>Customer (the context)</th><th>No coupon</th><th>Coupon</th></tr>
+<tr><td>New (half of customers)</td><td>5%</td><td>12%</td></tr>
+<tr><td>Returning (the other half)</td><td>30%</td><td>32%</td></tr>
+</table></div>
+<ul>
+<li>So coupons help both groups. The new policy gives coupons to new customers only. Its true value is ½ × 12% + ½ × 30% = 21%.</li>
+<li>You set the old policy: its probability of giving a coupon to each group.</li>
+<li><b>Old policy average:</b> the average reward in the records.</li>
+<li><b>Raw action averages:</b> ½ × (average reward with a coupon) + ½ × (average without), ignoring the customer group.</li>
+<li>The lab repeats the whole data collection 200 times. The dot is the average estimate. The line runs from the 5th to the 95th percentile: 90% of estimates lie between its ends.</li>
+</ul>
+<p class="predict"><b>Predict:</b> if the old policy gave coupons mostly to new customers, will customers with coupons buy more often in the records?</p>
+<div class="lab" id="lab-ope"></div>
+<ul><li>At the default settings the first two averages land near 21% only because the old policy resembles the new one. Set 0.30 and 0.70: they miss, while IPS stays close.</li><li>With the default settings, customers with coupons buy <em>less</em> often, although coupons help both groups. They are mostly new customers, who buy less anyway. A trend that reverses when groups are combined is called <dfn>Simpson's paradox</dfn>.</li><li>Set 0.05 and 0.95. The old policy now rarely does what the new one would, so IPS varies widely and the effective sample size is small.</li></ul>
+<h2>Why sequences of decisions are harder</h2>
+<ul><li>In an MDP, the weight for a whole sequence is the product of the ratio π<sub>new</sub> / π<sub>old</sub> at every step. If the ratio is 2 at each of 20 steps, the weight is 2<sup>20</sup>, over a million. Such weights make the variance very high.</li>
+<li>Offline Q-learning has another problem. The max in its target may select actions that are rare or missing in the data, whose values are unreliable guesses. This is <dfn>extrapolation error</dfn>. With no new data, the guesses are never corrected.</li>
+<li><dfn>Conservative Q-learning</dfn> (CQL) counters this by pushing down the estimated values of actions that are uncommon in the data.</li>
+<li><dfn>Batch-constrained Q-learning</dfn> (BCQ) considers only actions similar to those in the data.</li>
+<li><dfn>Behaviour cloning</dfn> imitates the recorded decisions with supervised learning. It is a useful comparison: an offline RL method should do better.</li></ul>
+<h2>Introducing a policy safely</h2>
+<p>A <dfn>confidence interval</dfn> is a range, computed from data, that reflects the uncertainty in an estimate. A <dfn>holdout</dfn> is a group that stays on the old policy for comparison. With these, a cautious sequence is:</p>
+<ol><li>Test in a simulator, if there is one.</li><li>Estimate the new policy's value from records, with a confidence interval. Check overlap and the effective sample size.</li><li>Record what the new policy would choose, without using its choices. This is called <dfn>shadow mode</dfn>.</li><li>Run a small A/B test against the old policy, with guardrails and a way to stop quickly.</li><li>Increase use gradually. Keep a holdout, and keep a little exploration.</li></ol>
 <h2>Check yourself</h2>
-<details class="q"><summary>Your old policy was deterministic. Can you use IPS?</summary><p>Not for actions it never took: there is no overlap. Use a small randomised trial, a defensible model, or a natural experiment.</p></details>
-<details class="q"><summary>What should a live system log so that its data can evaluate future policies?</summary><p>For every decision: context, available actions, chosen action, its probability at that moment, and the reward.</p></details>
+<details class="q"><summary>The old policy was not random: it always took one fixed action in each context. Can you use IPS?</summary><p>Not to judge a policy that takes other actions. Those actions had propensity 0, so there is no overlap. You would need a small randomised trial, or a reward model whose assumptions you trust.</p></details>
+<details class="q"><summary>What should a live system record so that its data can be used to judge later policies?</summary><p>For every decision: the context, the available actions, the chosen action, its propensity at that moment, and the reward.</p></details>
 </section>
 
 <section class="mod" id="applications" data-title="Applications" data-min="40">
 <h1>Applying RL to real problems</h1>
-<p class="lede">How to choose a method, explore safely and evaluate the result, with six worked examples.</p>
+<p class="lede">How to choose a method, explore safely and judge the result, with six worked examples.</p>
 <h2>Seven design questions</h2>
-<ol class="seven">
-<li><b>Goal.</b> What outcome, over what horizon, with which guardrails?</li>
-<li><b>Decision.</b> Who or what is acted on, how often, and what can we do?</li>
-<li><b>State.</b> What do we know at decision time?</li>
-<li><b>Dynamics.</b> Does the action change the next state? <em>This picks the method.</em></li>
-<li><b>Method.</b> Simplest rung that works, plus the next rung and what would justify it.</li>
-<li><b>Exploration.</b> What can we try safely, and on what unit do we randomise?</li>
-<li><b>Evaluation.</b> Baseline, offline check, live test, rollout, monitoring.</li>
+<ol>
+<li><b>Goal.</b> What result do we want, over how long? Which guardrails (measurements that must stay within limits) apply?</li>
+<li><b>Decision.</b> What can we do, to whom or what, and how often?</li>
+<li><b>State.</b> What do we know when we decide?</li>
+<li><b>Dynamics.</b> Does the action change later states?</li>
+<li><b>Method.</b> What is the simplest suitable method, and what would justify a more complex one?</li>
+<li><b>Exploration.</b> What can be tried safely, and what is randomised?</li>
+<li><b>Evaluation.</b> What is the comparison, and how will we check before and after launch?</li>
 </ol>
-<p class="key"><b>The deciding question:</b> does an action today change the situation faced tomorrow? The answer separates prediction, bandits and full RL.</p>
+<p class="key"><b>Question 4 decides the kind of method.</b> If no action is chosen, it is supervised learning. If actions do not change later states, it is an A/B test or bandit. If they do, it is an MDP.</p>
+<h2>Terms used in the examples</h2>
+<div class="scroll"><table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td><dfn>Uplift model</dfn></td><td>A model of how much an action <em>changes</em> a person's outcome, compared with not acting</td></tr>
+<tr><td><dfn>Unit of randomisation</dfn></td><td>What is assigned at random to an option: a person, a shop, a day</td></tr>
+<tr><td><dfn>Switchback test</dfn></td><td>A test that alternates options over blocks of time in the same place</td></tr>
+<tr><td><dfn>Backtest</dfn></td><td>Replaying past data to see how a policy would have done</td></tr>
+<tr><td><dfn>Walk-forward backtest</dfn></td><td>A backtest that moves through time, fitting models only on data from before each decision</td></tr>
+<tr><td><dfn>Finite-horizon</dfn></td><td>Having a fixed number of steps before the end</td></tr>
+<tr><td><dfn>Opportunity cost</dfn></td><td>The value of the best alternative given up</td></tr>
+<tr><td><dfn>Censored demand</dfn></td><td>Demand that is not fully seen, because sales stop when stock runs out</td></tr>
+<tr><td><dfn>Fatigue</dfn></td><td>Declining response caused by too many messages</td></tr>
+<tr><td><dfn>Perfect foresight</dfn></td><td>A hypothetical policy that knows the future; its result cannot be beaten</td></tr>
+</table></div>
 <h2>Worked examples</h2>
-<p>Try the seven questions on each problem before opening it.</p>
-<details class="example"><summary><b>1. Article recommendation.</b> A news site wants to choose the lead article for each visitor.</summary>
-<ul><li><b>Goal:</b> satisfied reading, not clicks. Use dwell time, with bounce rate as a guardrail.</li><li><b>State:</b> reader and article features. <b>Dynamics:</b> little within a visit.</li><li><b>Method:</b> contextual bandit (linear Thompson sampling). Articles expire fast, so use features to generalise to new ones.</li><li><b>Next rung:</b> RL if the goal becomes retention over weeks.</li><li><b>Evaluation:</b> replay logs with IPS, then randomise by user.</li><li><b>Common objection, "why not A/B test?":</b> by the time the test ends, the articles are stale.</li></ul></details>
-<details class="example"><summary><b>2. Stock ordering.</b> A grocer decides how many units of a perishable to order each day.</summary>
-<ul><li><b>State:</b> stock by age, orders in transit, day, forecast. <b>Action:</b> order quantity.</li><li><b>Dynamics:</b> strong. Today's order is tomorrow's stock.</li><li><b>Reward:</b> margin − waste − stockout penalty.</li><li><b>Method:</b> it is an MDP, but <em>first</em> forecast demand and solve with classic inventory policies or dynamic programming. RL is for many products, lead times and constraints.</li><li><b>Evaluation:</b> simulate on held-out demand, then randomise stores. Watch censored demand: sales at stockout understate demand.</li><li><b>Common objection, "isn't RL overkill?":</b> often yes. The benchmark is a well-tuned ordering rule.</li></ul></details>
-<details class="example"><summary><b>3. Churn.</b> "Use RL to predict which customers will leave."</summary>
-<ul><li><b>The trap:</b> predicting is supervised learning. No action is being chosen.</li><li><b>Better question:</b> who should get an intervention, and which? That is an uplift model or a contextual bandit.</li><li><b>RL only if</b> sequences of contacts matter: fatigue, discount expectations.</li><li><b>Evaluation:</b> randomised holdout; measure incremental retention, not accuracy on leavers.</li><li><b>Common objection, "target the highest risk?":</b> high risk is not the same as persuadable.</li></ul></details>
-<details class="example"><summary><b>4. Hotel pricing.</b> Set the nightly price for a fixed number of rooms as the date approaches.</summary>
-<ul><li><b>State:</b> rooms left, days left, demand signals. <b>Action:</b> price.</li><li><b>Dynamics:</b> selling today removes a room from later. The <b>opportunity cost</b> of a room is V(rooms) − V(rooms − 1) with one day fewer to go.</li><li><b>Method:</b> finite-horizon dynamic programming on an estimated demand curve. RL if demand is too complex to model.</li><li><b>Exploration:</b> small price bands, randomised by date or hotel. Avoid charging visibly different prices to similar customers.</li><li><b>Evaluation:</b> simulator plus a switchback or hotel-level test. Interference: guests switch between hotels and dates.</li><li><b>Common objection, "why not a bandit?":</b> it ignores that a room sold cheaply now cannot be sold later.</li></ul></details>
-<details class="example"><summary><b>5. Notifications.</b> An app decides whether to send a push notification each day.</summary>
-<ul><li><b>Goal:</b> long-term engagement, with opt-outs as a guardrail.</li><li><b>State:</b> recent sends, opens, time since last visit. <b>Action:</b> send, skip, or type.</li><li><b>Dynamics:</b> strong. Fatigue and opt-out carry over.</li><li><b>Method:</b> start with uplift or a contextual bandit plus a frequency cap. Move to offline RL with a fatigue-aware state if the long-run effect is large.</li><li><b>Evaluation:</b> randomise <em>users</em> for weeks. Daily randomisation of the same user mixes the carryover.</li><li><b>Common objection, "opens rose, ship it?":</b> immediate opens hide later opt-outs.</li></ul></details>
-<details class="example"><summary><b>6. Battery storage.</b> Decide each half hour whether a grid battery charges, discharges or waits.</summary>
-<ul><li><b>Goal:</b> trading profit minus battery wear, within safety limits.</li><li><b>State:</b> charge level, recent and forecast prices, time of day. <b>Action:</b> charge, discharge, wait.</li><li><b>Dynamics:</b> strong. Energy sold now is not there for a later price peak.</li><li><b>Method:</b> battery physics are known and prices can be forecast, so start with dynamic programming or rolling optimisation. RL if price behaviour is hard to model.</li><li><b>Exploration:</b> little needed if the battery is too small to move prices: past prices can be replayed for any policy.</li><li><b>Evaluation:</b> walk-forward backtest against a simple threshold rule and a perfect-foresight upper bound, then a small live trial.</li><li><b>Common objection, "the backtest looks great":</b> check that forecasts used only past data, include fees and wear, and test unusual price periods.</li></ul></details>
+<p>Try the seven questions on each problem before opening it. Each ends with a common objection and a reply.</p>
+<details class="example"><summary><b>1. Article recommendation.</b> A news site chooses the lead article for each visitor.</summary>
+<ul><li><b>Goal:</b> satisfied reading, measured by time spent reading. Guardrail: the share of visitors who leave at once.</li><li><b>Decision:</b> one article per visit.</li><li><b>State:</b> features of the reader and the articles.</li><li><b>Dynamics:</b> little effect on later visits, so treat it as a contextual bandit.</li><li><b>Method:</b> Thompson sampling with a shared reward model. Articles are short-lived, and features let the model make predictions for new ones. If long-term return visits were the goal, an MDP would be considered.</li><li><b>Exploration:</b> randomise among articles that editors approve, and record propensities.</li><li><b>Evaluation:</b> off-policy evaluation with IPS, then an A/B test with the user as the unit of randomisation.</li><li><b>"Why not just A/B test the articles?"</b> By the time such a test ends, the articles are old.</li></ul></details>
+<details class="example"><summary><b>2. Stock ordering.</b> A grocer decides how many units of a perishable product to order each day.</summary>
+<ul><li><b>Goal:</b> sales income minus the costs of purchase, waste and running out. Guardrail: a minimum share of demand met.</li><li><b>Decision:</b> the order quantity, daily.</li><li><b>State:</b> stock by age, orders on the way, the day, and a demand forecast.</li><li><b>Dynamics:</b> strong. Today's order affects tomorrow's stock, so it is an MDP.</li><li><b>Method:</b> first forecast demand, then use dynamic programming or an established ordering rule. Consider RL when many products and delivery delays make that impractical.</li><li><b>Exploration:</b> little is needed, as demand varies by itself. Allow for censored demand: sales on days that ran out understate demand.</li><li><b>Evaluation:</b> simulate on demand data not used for fitting, then randomise by shop.</li><li><b>"Is RL excessive here?"</b> Often it is. A well-tuned ordering rule is the comparison it must outperform.</li></ul></details>
+<details class="example"><summary><b>3. Customer loss.</b> A company asks for RL to predict which customers will leave.</summary>
+<ul><li><b>Goal:</b> the real aim is probably to keep customers, at reasonable cost.</li><li><b>Decision:</b> prediction alone involves no action, so it is supervised learning. The useful decision is whom to offer help, and which kind.</li><li><b>State:</b> usage, history and past contacts.</li><li><b>Dynamics:</b> one offer is close to a contextual bandit. Repeated contacts can cause fatigue, which makes it an MDP.</li><li><b>Method:</b> an uplift model or a contextual bandit.</li><li><b>Exploration:</b> randomise offers within a fixed budget.</li><li><b>Evaluation:</b> compare the share retained with a randomised holdout that gets no offer.</li><li><b>"Why not contact those most likely to leave?"</b> They may be the hardest to persuade. Uplift measures how much contact changes the outcome.</li></ul></details>
+<details class="example"><summary><b>4. Hotel pricing.</b> Set the price of a fixed number of rooms as the date of the stay approaches.</summary>
+<ul><li><b>Goal:</b> total income for that date. Guardrail: limits on price.</li><li><b>Decision:</b> the price, daily.</li><li><b>State:</b> rooms left, days left, and signs of demand.</li><li><b>Dynamics:</b> a room sold today cannot be sold later. Write V(k, d) for the expected future income with k rooms and d days left. The opportunity cost of selling a room today is V(k, d − 1) − V(k − 1, d − 1).</li><li><b>Method:</b> finite-horizon dynamic programming, using an estimate of how demand depends on price. RL if demand is too complex to model.</li><li><b>Exploration:</b> small price changes, randomised by date or hotel, so that similar customers do not see different prices at the same time.</li><li><b>Evaluation:</b> a simulator, then a test randomised by hotel or a switchback test. Interference is a risk, because guests can switch between hotels and dates.</li><li><b>"Why not a bandit?"</b> A plain bandit ignores the opportunity cost of selling a room now.</li></ul></details>
+<details class="example"><summary><b>5. Notifications.</b> An app decides each day whether to send a user a notification.</summary>
+<ul><li><b>Goal:</b> use of the app over months. Guardrail: the share of users who turn notifications off.</li><li><b>Decision:</b> send or not, per user per day.</li><li><b>State:</b> recent notifications, whether they were opened, and time since the last visit.</li><li><b>Dynamics:</b> strong, because of fatigue and users turning notifications off. It is an MDP.</li><li><b>Method:</b> start with an uplift model and a limit on frequency. Try offline RL if long-term effects are large.</li><li><b>Exploration:</b> randomise sending for some users, and record propensities.</li><li><b>Evaluation:</b> randomise users for several weeks. Switching the same user daily would mix the carryover of both options.</li><li><b>"More notifications are opened, so should it launch?"</b> Not on that alone. Immediate opens do not show users who leave later.</li></ul></details>
+<details class="example"><summary><b>6. Battery storage.</b> A battery on the electricity grid charges, discharges or waits each half hour.</summary>
+<ul><li><b>Goal:</b> trading profit minus the cost of wear, within safety limits.</li><li><b>Decision:</b> charge, discharge or wait.</li><li><b>State:</b> charge level, recent and forecast prices, time of day.</li><li><b>Dynamics:</b> strong. Energy sold now is not available when prices are higher, so it is an MDP.</li><li><b>Method:</b> the battery's behaviour is known and prices can be forecast, so start with dynamic programming, recomputed as forecasts change. RL if prices are hard to model.</li><li><b>Exploration:</b> little is needed if the battery is too small to affect prices, since past prices can be replayed for any policy.</li><li><b>Evaluation:</b> a walk-forward backtest. Compare with a simple rule (buy below one price, sell above another) and with perfect foresight. Then run a small live trial.</li><li><b>"The backtest looks excellent. Is that enough?"</b> Check that forecasts used only earlier data, that fees and wear are included, and that unusual price periods are covered.</li></ul></details>
 
 <h2>Review cards</h2>
-<p>Think of an answer, reveal it, then mark the card. Cards marked "Again" come back.</p>
+<p>The cards use terms from all modules. Think of an answer, reveal it, then mark the card. Cards marked "Again" come back.</p>
 <div class="lab" id="lab-cards"></div>
 </section>
 
 <section class="mod" id="summary" data-title="Summary" data-min="0">
 <h1>Summary</h1>
-<h2>Which method?</h2>
-<ul><li>No action to choose → <b>prediction</b>.</li><li>One stable choice, enough traffic, want clean inference → <b>A/B test</b>.</li><li>Many choices, quick reward, no carryover → <b>bandit</b>.</li><li>Best choice depends on features → <b>contextual bandit</b>.</li><li>Action changes the future → <b>MDP</b>. Known dynamics: <b>planning</b>. Simulator: <b>RL</b>. Logs only: <b>offline RL</b>, with care.</li></ul>
-<h2>Formulas</h2>
-<div class="eq">G<sub>t</sub> = r<sub>t+1</sub> + γ G<sub>t+1</sub></div>
-<div class="eq">V*(s) = max<sub>a</sub> Σ P(s′|s,a) [R + γV*(s′)]</div>
-<div class="eq">Q ← Q + α [ r + γ max Q(s′,·) − Q ]</div>
-<div class="eq">horizon ≈ 1 / (1 − γ)</div>
-<div class="eq">∇J = E[ ∇ log π × advantage ]</div>
-<div class="eq">IPS = mean( r × π<sub>new</sub> / π<sub>old</sub> )</div>
-<h2>Vocabulary</h2>
+<h2>Symbols</h2>
 <div class="scroll"><table>
-<tr><th>Term</th><th>One line</th></tr>
-<tr><td>MDP</td><td>States, actions, transitions, rewards, discount; the future depends only on the present state and action</td></tr>
-<tr><td>Policy</td><td>Rule mapping states to action probabilities</td></tr>
-<tr><td>Value function</td><td>Expected long-run reward from a state (V) or state-action (Q)</td></tr>
-<tr><td>Bellman equation</td><td>Value now = reward now + discounted value next</td></tr>
-<tr><td>Discount factor</td><td>How much later rewards count</td></tr>
-<tr><td>On-policy</td><td>Learn about the policy you follow (SARSA, PPO)</td></tr>
-<tr><td>Off-policy</td><td>Learn about a different one (Q-learning, DQN)</td></tr>
-<tr><td>Temporal difference</td><td>Update a guess from a later guess</td></tr>
-<tr><td>Policy gradient</td><td>Raise the probability of better-than-expected actions</td></tr>
-<tr><td>Actor-critic</td><td>Policy plus a value estimate that judges it</td></tr>
-<tr><td>Regret</td><td>Reward lost against always playing the best arm</td></tr>
-<tr><td>Model-free</td><td>Learns without estimating transitions</td></tr>
+<tr><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>s, a, r, s′, a′</td><td>State, action, reward, next state, next action</td></tr>
+<tr><td>π(a | s)</td><td>Policy: probability of action a in state s</td></tr>
+<tr><td>P(s′ | s, a), R(s, a, s′)</td><td>Transition probability; reward for a move</td></tr>
+<tr><td>γ</td><td>Discount factor: multiplier per step of delay</td></tr>
+<tr><td>G<sub>t</sub></td><td>Return from step t</td></tr>
+<tr><td>V, Q</td><td>State value, action value; a star marks the optimal policy's</td></tr>
+<tr><td>α, δ</td><td>Learning rate; TD error</td></tr>
+<tr><td>ε</td><td>Share of decisions made at random by ε-greedy</td></tr>
+<tr><td>θ, J(θ), ∇<sub>θ</sub></td><td>Policy parameters; expected return; gradient with respect to θ</td></tr>
+<tr><td>μ<sub>a</sub>, μ*, a<sub>t</sub></td><td>Average reward of arm a; that of the best arm; the arm pulled in round t</td></tr>
+<tr><td>w<sub>i</sub>, r<sub>i</sub>, M</td><td>In off-policy evaluation: weight and reward of record i; number of records</td></tr>
 </table></div>
+<h2>Formulas</h2>
+<p>Regret after T rounds:</p><div class="eq">Regret(T) = Σ<sub>t=1..T</sub> ( μ* − μ<sub>a<sub>t</sub></sub> )</div>
+<p>Return:</p><div class="eq">G<sub>t</sub> = r<sub>t+1</sub> + γ G<sub>t+1</sub></div>
+<p>Effective horizon, in steps:</p><div class="eq">1 / (1 − γ)</div>
+<p>Bellman equation:</p><div class="eq">V*(s) = max<sub>a</sub> Σ<sub>s′</sub> P(s′ | s, a) [ R(s, a, s′) + γ V*(s′) ]</div>
+<p>Q-learning:</p><div class="eq">δ = r + γ max<sub>a′</sub> Q(s′, a′) − Q(s, a), &nbsp; then &nbsp; Q(s, a) ← Q(s, a) + α δ</div>
+<p>Policy gradient, using the advantage Q(s, a) − V(s):</p><div class="eq">∇<sub>θ</sub> J(θ) ≈ E[ ∇<sub>θ</sub> ln π<sub>θ</sub>(a | s) × ( Q(s, a) − V(s) ) ]</div>
+<p>Inverse propensity scoring:</p><div class="eq">V̂<sub>IPS</sub> = (1 / M) Σ<sub>i=1..M</sub> w<sub>i</sub> r<sub>i</sub>, &nbsp; with &nbsp; w<sub>i</sub> = π<sub>new</sub>(a<sub>i</sub> | x<sub>i</sub>) / π<sub>old</sub>(a<sub>i</sub> | x<sub>i</sub>)</div>
+<p>Here x<sub>i</sub> and a<sub>i</sub> are the context and action of record i, and π<sub>old</sub> and π<sub>new</sub> are the old and new policies.</p>
+<h2>Which method?</h2>
+<ul><li>No action to choose: <b>supervised learning</b>.</li><li>Few options and a lasting choice: <b>A/B test</b>.</li><li>Many options, quick rewards, no effect on later situations: <b>bandit</b>.</li><li>As above, but the best option depends on context: <b>contextual bandit</b>.</li><li>Actions change later states: <b>MDP</b>. With known dynamics, use <b>planning</b>. With a simulator, <b>RL</b>. With records only, <b>offline RL</b>, with care.</li></ul>
 <h2>Further reading</h2>
 <ul><li><a href="http://incompleteideas.net/book/the-book-2nd.html">Sutton and Barto, <em>Reinforcement Learning: An Introduction</em></a>. Chapters 2, 3, 4 and 6 match Modules 1 to 4.</li></ul>
 </section>

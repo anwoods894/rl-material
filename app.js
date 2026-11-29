@@ -82,7 +82,7 @@ const labs = {
 bandit(el) {
   const c = ctl(el);
   const p = [0.10, 0.12, 0.15].map((v, i) => slider(c, 'b-p' + i, 'Arm ' + 'ABC'[i] + ' success rate', 0.02, 0.4, 0.01, v, null, x => f(x)));
-  const eps = slider(c, 'b-eps', 'ε for ε-greedy', 0, 0.5, 0.01, 0.1, null, x => f(x));
+  const eps = slider(c, 'b-eps', 'Epsilon (ε)', 0, 0.5, 0.01, 0.1, null, x => f(x));
   const bt = slider(c, 'b-batch', 'Update every (rounds)', 1, 500, 1, 1);
   const out = h('div', { class: 'out', 'aria-live': 'polite' });
   const run = () => {
@@ -103,7 +103,7 @@ discount(el) {
     lines(ch, [{ name: 'Weight', color: 'var(--s1)', data: Array.from({ length: 61 }, (_, i) => Math.pow(g, i)) }], { lo: 0, hi: 1, label: 'Weight given to a reward by delay', ylab: 'Weight on a reward, by delay', xlab: 'Steps ahead', x: i => i });
     out.append(h('p', {}, `Effective horizon: about ${f(1 / (1 - g), 0)} step(s).`), h('p', {}, `${now()} now is worth ${f(now())}. ${later()} in ${wait()} steps is worth ${later()} × ${f(g)}^${wait()} = ${f(pv)}. The agent prefers ${pv > now() ? 'to wait' : pv < now() ? 'the reward now' : 'neither'}.`));
   };
-  const gam = slider(c, 'd-g', 'γ', 0, 0.99, 0.01, 0.9, () => up(), x => f(x)), now = slider(c, 'd-n', 'Reward now', 1, 20, 1, 5, () => up()), later = slider(c, 'd-l', 'Later reward', 1, 40, 1, 12, () => up()), wait = slider(c, 'd-w', 'Steps to wait', 1, 60, 1, 10, () => up());
+  const gam = slider(c, 'd-g', 'Discount factor γ', 0, 0.99, 0.01, 0.9, () => up(), x => f(x)), now = slider(c, 'd-n', 'Reward now', 1, 20, 1, 5, () => up()), later = slider(c, 'd-l', 'Later reward', 1, 40, 1, 12, () => up()), wait = slider(c, 'd-w', 'Steps to wait', 1, 60, 1, 10, () => up());
   el.append(out); up();
 },
 decide(el) {
@@ -113,9 +113,9 @@ decide(el) {
   const yn = [['1', 'Yes'], ['0', 'No']], up = () => {
     let m, why;
     if (a.value === '0') { m = 'Prediction (supervised learning)'; why = 'Nothing is being chosen. Ask what decision the prediction feeds.'; }
-    else if (d.value === '0') { if (x.value === '0') { m = 'A/B test or multi-armed bandit'; why = 'One best arm for everyone. A/B for clean inference, bandit to cut the cost of learning.'; } else { m = 'Contextual bandit'; why = 'The best choice depends on features, but actions do not affect later situations.'; } }
-    else { m = { known: 'Planning: dynamic programming or optimisation', sim: 'RL in the simulator', logs: 'Contextual bandit baseline, then offline RL with care', live: 'Contextual bandit first, then cautious online RL' }[r.value];
-      why = 'Actions carry over, so this is an MDP. ' + { known: 'Known dynamics mean you can solve it without exploring.', sim: 'Interactions are cheap. Watch the gap to reality.', logs: 'Check overlap and test on users before trusting it.', live: 'Every exploratory step touches real users, so constrain it.' }[r.value]; }
+    else if (d.value === '0') { if (x.value === '0') { m = 'A/B test or multi-armed bandit'; why = 'One option is best for everyone. An A/B test gives simpler comparisons; a bandit gives fewer people the worse options.'; } else { m = 'Contextual bandit'; why = 'The best choice depends on features, but actions do not affect later situations.'; } }
+    else { m = { known: 'Planning', sim: 'RL in the simulator', logs: 'Contextual bandit as a comparison method, then offline RL with care', live: 'Contextual bandit first, then cautious online RL' }[r.value];
+      why = 'Actions carry over, so this is an MDP. ' + { known: 'With known dynamics, no exploring is needed.', sim: 'Practice is cheap, but the simulator may differ from reality.', logs: 'Test the result on a small scale before relying on it.', live: 'Exploring has real consequences, so limit what it may try.' }[r.value]; }
     out.textContent = ''; out.append(h('p', { class: 'big' }, m), h('p', {}, why));
   };
   const a = select(c, 'q-a', 'Are we choosing an action?', yn, up), x = select(c, 'q-x', 'Does the best action depend on features?', yn, up), d = select(c, 'q-d', 'Does the action change later situations?', yn, up);
@@ -126,7 +126,7 @@ grid(el) {
   let V, n, sel = 2; const c = ctl(el), box = h('div'), out = h('div', { class: 'out', 'aria-live': 'polite' });
   const opt = () => ({ gamma: g(), slip: sl(), living: lv() });
   const reset = () => { V = Array(12).fill(0); n = 0; draw(); };
-  const g = slider(c, 'g-g', 'γ', 0.1, 1, 0.01, 0.9, () => reset(), x => f(x)), sl = slider(c, 'g-s', 'Slip probability', 0, 0.6, 0.05, 0.2, () => reset(), x => f(x)), lv = slider(c, 'g-l', 'Living reward', -2, 0, 0.02, -0.04, () => reset(), x => f(x));
+  const g = slider(c, 'g-g', 'Discount factor γ', 0.1, 1, 0.01, 0.9, () => reset(), x => f(x)), sl = slider(c, 'g-s', 'Slip probability', 0, 0.6, 0.05, 0.2, () => reset(), x => f(x)), lv = slider(c, 'g-l', 'Living reward', -2, 0, 0.02, -0.04, () => reset(), x => f(x));
   const c2 = ctl(el);
   button(c2, 'One sweep', () => { V = RL.gridSweep(V, opt()); n++; draw(); }, true);
   button(c2, 'Run to convergence', () => { for (let i = 0; i < 2000; i++) { const N = RL.gridSweep(V, opt()), d = Math.max(...N.map((x, j) => Math.abs(x - V[j]))); V = N; n++; if (d < 1e-6) break; } draw(); });
@@ -152,7 +152,7 @@ grid(el) {
     out.append(h('p', {}, `${n} sweep(s) done. Next update for the outlined cell:`));
     if (sel in RL.G.exits) out.append(h('p', {}, `Exit: value is fixed at ${f(RL.G.exits[sel], 0)}.`));
     else { const rows = [0, 1, 2, 3].map(a => { const z = RL.gridQ(V, sel, a, opt()); return { a, q: z.q, w: z.out.filter(o => o[0] > 0).map(([p, m]) => `${f(p)}×(${f(lv())} + ${f(g())}×${f(V[m])})`).join(' + ') }; });
-      const m = Math.max(...rows.map(r => r.q)); out.append(table(['Action', 'Q', 'Calculation'], rows.map(r => [names[r.a] + (r.q >= m - 1e-9 ? ' (best)' : ''), f(r.q, 3), r.w]))); }
+      const m = Math.max(...rows.map(r => r.q)); out.append(table(['Action', 'Q', 'Calculation: probability × (reward + γ × V of next state)'], rows.map(r => [names[r.a] + (r.q >= m - 1e-9 ? ' (best)' : ''), f(r.q, 3), r.w]))); }
   }
   el.append(box, out); reset();
 },
@@ -161,7 +161,7 @@ update(el) {
   const up = () => { const t = r() + g() * m(), d = t - q(); out.textContent = ''; out.append(
     h('p', {}, `Target = ${f(r(), 1)} + ${f(g())} × ${f(m(), 1)} = ${f(t)}`), h('p', {}, `TD error δ = ${f(t)} − ${f(q(), 1)} = ${f(d)} (${d > 0.005 ? 'better than expected' : d < -0.005 ? 'worse than expected' : 'as expected'})`), h('p', {}, `New Q = ${f(q(), 1)} + ${f(a())} × ${f(d)} = `, h('b', {}, f(q() + a() * d)))); };
   const u = () => up(), d1 = x => f(x, 1), d2 = x => f(x);
-  const q = slider(c, 'u-q', 'Old Q(s,a)', -10, 10, 0.5, 5, u, d1), r = slider(c, 'u-r', 'Reward r', -10, 10, 0.5, 2, u, d1), m = slider(c, 'u-m', 'Best next Q', -10, 10, 0.5, 8, u, d1), g = slider(c, 'u-g', 'γ', 0, 1, 0.05, 0.9, u, d2), a = slider(c, 'u-a', 'α', 0, 1, 0.05, 0.1, u, d2);
+  const q = slider(c, 'u-q', 'Old Q(s,a)', -10, 10, 0.5, 5, u, d1), r = slider(c, 'u-r', 'Reward r', -10, 10, 0.5, 2, u, d1), m = slider(c, 'u-m', 'Best next Q', -10, 10, 0.5, 8, u, d1), g = slider(c, 'u-g', 'Discount factor γ', 0, 1, 0.05, 0.9, u, d2), a = slider(c, 'u-a', 'Learning rate α', 0, 1, 0.05, 0.1, u, d2);
   el.append(out); up();
 },
 cliff(el) {
@@ -172,7 +172,7 @@ cliff(el) {
     out.textContent = '';
     const G = s('svg', { viewBox: '0 0 484 164', role: 'img', 'aria-label': 'Greedy routes learned by each algorithm' });
     for (let i = 0; i < 48; i++) { const x = (i % 12) * 40 + 2, y = Math.floor(i / 12) * 40 + 2, cl = i > 36 && i < 47; G.append(s('rect', { x, y, width: 38, height: 38, fill: cl ? 'var(--wall)' : 'var(--bg)', stroke: 'var(--line)' })); }
-    G.append(s('text', { x: 21, y: 152, 'text-anchor': 'middle', class: 'ink' }, 'S'), s('text', { x: 461, y: 152, 'text-anchor': 'middle', class: 'ink' }, 'G'), s('text', { x: 242, y: 146, 'text-anchor': 'middle', style: 'fill:var(--bg)' }, 'cliff'));
+    G.append(s('text', { x: 21, y: 152, 'text-anchor': 'middle', class: 'ink', style: 'font-size:12px' }, 'Start'), s('text', { x: 461, y: 152, 'text-anchor': 'middle', class: 'ink', style: 'font-size:12px' }, 'Goal'), s('text', { x: 242, y: 146, 'text-anchor': 'middle', style: 'fill:var(--bg)' }, 'cliff'));
     R.forEach((z, k) => G.append(s('polyline', { points: z.path.map(i => `${(i % 12) * 40 + 18 + k * 6},${Math.floor(i / 12) * 40 + 18 + k * 6}`).join(' '), fill: 'none', stroke: A[k][2], 'stroke-width': 3, 'stroke-dasharray': k ? '7 4' : 'none' })));
     const ch = h('div'); out.append(h('p', {}, 'Greedy route from Q-values averaged over 30 runs (SARSA solid, Q-learning dashed):'), G, h('br'), ch);
     const sm = v => v.map((_, i) => { const w = v.slice(Math.max(0, i - 19), i + 1); return w.reduce((x, y) => x + y, 0) / w.length; });
@@ -188,41 +188,41 @@ pg(el) {
   const lr = slider(c, 'p-l', 'Step size', 0.01, 0.3, 0.01, 0.05, null, x => f(x)), c2 = ctl(el);
   const draw = () => { const p = RL.softmax(th, 1); out.textContent = ''; out.append(h('p', { class: 'big' }, `P(A) = ${f(p[0])}   P(B) = ${f(p[1])}`), h('p', {}, log)); };
   const reset = () => { th = [0, 0]; log = 'Both actions start equal. A pays 8, B pays 10.'; draw(); };
-  const go = a => { const p = RL.softmax(th, 1), adv = [8, 10][a] - +base.value; th = th.map((t, i) => t + lr() * adv * ((i === a ? 1 : 0) - p[i])); const q = RL.softmax(th, 1); log = `Sampled ${'AB'[a]}: reward − baseline = ${adv}. Its probability went from ${f(p[a], 3)} to ${f(q[a], 3)}.` + (adv > 0 && a === 0 ? ' The worse action was reinforced. Only on average, across samples, does B win.' : ''); draw(); };
+  const go = a => { const p = RL.softmax(th, 1), adv = [8, 10][a] - +base.value; th = th.map((t, i) => t + lr() * adv * ((i === a ? 1 : 0) - p[i])); const q = RL.softmax(th, 1); log = `Sampled ${'AB'[a]}: reward − baseline = ${adv}. Its probability went from ${f(p[a], 3)} to ${f(q[a], 3)}.` + (adv > 0 && a === 0 ? ' A became more likely, although B pays more. B is favoured only on average over many samples.' : ''); draw(); };
   button(c2, 'Sample A', () => go(0)); button(c2, 'Sample B', () => go(1)); button(c2, 'Sample from policy × 100', () => { const r = Math.random; let nA = 0; for (let i = 0; i < 100; i++) { const a = r() < RL.softmax(th, 1)[0] ? 0 : 1; nA += a === 0; go(a); } log = `100 samples: A ${nA} times, B ${100 - nA} times.`; draw(); }, true); button(c2, 'Reset', reset);
   el.append(out); reset();
 },
 ope(el) {
   const c = ctl(el), out = h('div', { class: 'out', 'aria-live': 'polite' });
-  const d2 = x => f(x), b0 = slider(c, 'o-0', 'Old P(discount | new)', 0.02, 0.98, 0.01, 0.8, () => up(), d2), b1 = slider(c, 'o-1', 'Old P(discount | returning)', 0.02, 0.98, 0.01, 0.2, () => up(), d2), n = slider(c, 'o-n', 'Logged customers', 200, 4000, 100, 2000, () => up());
+  const d2 = x => f(x), b0 = slider(c, 'o-0', 'Old policy: P(coupon | new)', 0.02, 0.98, 0.01, 0.8, () => up(), d2), b1 = slider(c, 'o-1', 'Old policy: P(coupon | returning)', 0.02, 0.98, 0.01, 0.2, () => up(), d2), n = slider(c, 'o-n', 'Recorded customers (M)', 200, 4000, 100, 2000, () => up());
   const up = () => {
     const z = RL.ope([b0(), b1()], n(), 200, 5), T = RL.OPE.truth; out.textContent = '';
-    out.append(h('p', {}, `Raw conversion in the logs: discount ${f(100 * z.mean[1], 1)}%, no discount ${f(100 * z.mean[0], 1)}%. ` + (z.mean[1] < z.mean[0] ? 'Discounts look harmful, although they help both groups.' : 'Discounts look helpful here.')));
+    out.append(h('p', {}, `Share who bought, in the records: with a coupon ${f(100 * z.mean[1], 1)}%, without ${f(100 * z.mean[0], 1)}%. ` + (z.mean[1] < z.mean[0] ? 'Coupons look harmful, although they help both groups.' : 'Coupons look helpful here.')));
     const E = [['Old policy average', z.naive], ['Raw action averages', z.arm], ['IPS', z.ips], ['SNIPS', z.snips]];
     const lo = 0.05, hi = 0.4, X = v => 160 + (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * 460, G = s('svg', { viewBox: '0 0 640 200', role: 'img', 'aria-label': 'Estimates of the new policy with 5th to 95th percentile ranges' });
     [0.1, 0.2, 0.3, 0.4].forEach(v => G.append(s('line', { x1: X(v), x2: X(v), y1: 20, y2: 165, stroke: 'var(--line)' }), s('text', { x: X(v), y: 184, 'text-anchor': 'middle' }, pct(v))));
     G.append(s('line', { x1: X(T), x2: X(T), y1: 20, y2: 165, stroke: 'var(--fg)', 'stroke-dasharray': '4 3' }), s('text', { x: X(T), y: 12, 'text-anchor': 'middle', class: 'ink' }, 'truth 21%'));
     E.forEach(([name, q], i) => { const y = 40 + i * 35, k = s('g'); k.append(s('title', {}, `${name}: mean ${f(100 * q.mean, 1)}%, range ${f(100 * q.lo, 1)}% to ${f(100 * q.hi, 1)}%`), s('rect', { x: 0, y: y - 16, width: 640, height: 32, fill: 'transparent' }), s('text', { x: 150, y: y + 4, 'text-anchor': 'end', class: 'ink' }, name), s('line', { x1: X(q.lo), x2: X(q.hi), y1: y, y2: y, stroke: 'var(--s1)', 'stroke-width': 2 }), s('circle', { cx: X(q.mean), cy: y, r: 5, fill: 'var(--s1)', stroke: 'var(--surface)', 'stroke-width': 2 })); G.append(k); });
-    out.append(h('div', { class: 'legend' }, 'Dot: average over 200 simulated logs. Line: 5th to 95th percentile.'), G, table(['Estimator', 'Mean', '5th–95th percentile'], E.map(([a, q]) => [a, f(100 * q.mean, 1) + '%', `${f(100 * q.lo, 1)}% – ${f(100 * q.hi, 1)}%`])), h('p', {}, `Effective sample size: about ${f(z.ess, 0)} of ${n()}.`));
+    out.append(h('div', { class: 'legend' }, 'Dot: average over 200 simulated sets of records. Line: 5th to 95th percentile.'), G, table(['Estimator', 'Mean', '5th–95th percentile'], E.map(([a, q]) => [a, f(100 * q.mean, 1) + '%', `${f(100 * q.lo, 1)}% – ${f(100 * q.hi, 1)}%`])), h('p', {}, `Effective sample size: about ${f(z.ess, 0)} of ${n()}.`));
   };
   el.append(out); up();
 },
 cards(el) {
   const C = [
-    ['When is an A/B test better than a bandit?', 'An A/B test suits few options, a lasting decision and a clean estimate. A bandit suits many or short-lived options, or costly traffic. Bandit data is harder to use for inference, because allocation depends on past results.'],
-    ['When is full RL worth the added complexity?', 'When actions carry over to later states. Carryover can be measured by comparing long-run outcomes of users randomised to different sequences.'],
-    ['An offline estimate shows +8%. What should be checked before launch?', 'Overlap, effective sample size, the confidence interval and the propensities. Then run a small randomised test with guardrails.'],
-    ['A bandit sends 95% of traffic to one arm after two weeks. Is that a success?', 'Not necessarily. Early luck, batch effects, delayed rewards and seasonality can all cause it. A propensity floor and a uniform holdout help to tell.'],
-    ['How should γ be chosen?', 'From the horizon that matters: about 1/(1−γ) decisions ahead. Then test sensitivity. High γ also makes learning slower and noisier.'],
-    ['What can be done when rewards arrive months later?', 'Use an early surrogate validated against the long-run outcome, model the delay, and update in batches. A long holdout checks the surrogate.'],
-    ['How can an agent be kept from doing harm?', 'Restrict the action set, add hard constraints, limit loss per period, explore near the current policy, and keep a kill switch and a fallback.'],
-    ['What fairness problem can exploration cause?', 'Similar people may get visibly different treatment. Randomise at a level people do not compare across, restrict sensitive features, cap the differences, and check legal limits early.'],
-    ['What is the right unit of randomisation?', 'The smallest unit without spillover. Users if actions carry over within a user; clusters or regions if users affect each other; time blocks (switchback) for markets.'],
-    ['How can drift be detected after launch?', 'Monitor reward against a holdout, calibration and the context distribution. Discount old data, and keep exploring so the drift is visible.'],
-    ['What suits a problem with only 500 customers?', 'Domain rules, a simple test with few arms, or a hierarchical model that borrows strength. Complex RL would fit noise.'],
-    ['How can two conflicting goals be optimised?', 'Price one in terms of the other and use a single reward, or maximise one with a floor on the other. The trade-off frontier shows what each choice costs.'],
-    ['How is UCB different from Thompson sampling?', 'UCB plays the highest optimistic estimate; Thompson plays an arm with the probability it is best. Thompson copes better with batches because it is random.'],
-    ['What belongs in the state?', 'Whatever predicts future reward and transitions and is known at decision time. Too little breaks the Markov property; too much costs data.']
+    ['When is an A/B test better than a bandit?', 'With few options, a lasting decision, and a need for a simple comparison. A bandit changes its shares according to past results, which makes comparing the options afterwards harder.'],
+    ['When is an MDP worth the added complexity?', 'When actions change later states enough to matter. To check, randomise people to different sequences of actions and compare their long-run results.'],
+    ['Off-policy evaluation says a new policy is 8% better. What should be checked before launch?', 'The propensities, the overlap, the effective sample size and the confidence interval. Then run a small A/B test with guardrails.'],
+    ['After two weeks a bandit gives 95% of pulls to one arm. Is that a success?', 'Not necessarily. Early luck, delayed rewards or drift could explain it. Giving every arm a minimum probability, and keeping a holdout, makes this easier to check.'],
+    ['How should the discount factor γ be chosen?', 'From how far ahead results matter: the effective horizon is 1/(1−γ) steps. Then see whether the policy changes with other values. A γ near 1 usually makes learning slower and estimates more variable.'],
+    ['What can be done when rewards arrive months later?', 'Use an earlier measurement that has been shown to predict the final reward. Keep a holdout long enough to check that it still does.'],
+    ['How can an agent be kept from doing harm?', 'Remove unsafe actions, set constraints, limit exploration to small changes from the current policy, and keep a way to stop it quickly.'],
+    ['What fairness problem can exploration cause?', 'Similar people may be treated differently by chance. Limit the size of the differences, avoid using sensitive features, and check legal requirements first.'],
+    ['How should the unit of randomisation be chosen?', 'Choose the smallest unit that avoids interference and carryover: a person if effects stay with that person, a connected group if people affect each other.'],
+    ['How can drift be detected after launch?', 'Compare the policy with a holdout over time, and watch for changes in the contexts. Continued exploration shows whether another action has become better.'],
+    ['What suits a problem with only 500 customers?', 'A simple rule, or a test with few arms. A model with many parameters would fit random variation in so little data.'],
+    ['How can two conflicting goals be handled?', 'Combine them into one reward by stating how much of one is worth a unit of the other. Or maximise one while keeping the other above a limit.'],
+    ['How does UCB differ from Thompson sampling?', 'UCB pulls the arm with the highest average-plus-bonus score. Thompson sampling draws a plausible value for each arm and pulls the highest. Because it is random, it can spread a batch across arms.'],
+    ['What belongs in the state?', 'Information known when deciding that helps predict later rewards and states. If too little is included, the Markov property fails. If too much, learning needs more data.']
   ];
   const all = store.get('cards', {}); let i = -1; const box = h('div', { class: 'card', 'aria-live': 'polite' }), c = h('div', { class: 'ctl' }), st = h('p', { class: 'legend' });
   const next = () => {

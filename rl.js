@@ -43,7 +43,7 @@ var RL = (function () {
       if (t < K) a = t; // every algorithm tries each arm once
       else if (alg === 'eps') a = r() < o.eps ? Math.floor(r() * K) : argmax(p.map((_, i) => mean(i)), r);
       else if (alg === 'ucb') {
-        a = argmax(p.map((_, i) => vn[i] ? mean(i) + Math.sqrt(2 * Math.log(t + 1) / vn[i]) : 1e9), r);
+        a = argmax(p.map((_, i) => vn[i] ? mean(i) + Math.sqrt(2 * Math.log(t) / vn[i]) : 1e9), r);
       } else if (alg === 'ts') a = argmax(p.map((_, i) => beta(1 + vs[i], 1 + vn[i] - vs[i], r)), r);
       else if (alg === 'greedy') a = argmax(p.map((_, i) => mean(i)), r);
       const x = r() < p[a] ? 1 : 0;

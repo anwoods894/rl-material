@@ -39,3 +39,4 @@ svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--mu
 @media(max-width:760px){.shell{display:block}nav{position:static;height:auto;display:flex;overflow-x:auto;gap:4px;padding:8px 16px;border-right:0;border-bottom:1px solid var(--line)}nav .name,nav .prog{display:none}nav a{white-space:nowrap;flex:none}nav small{display:none}main{padding:24px 16px 72px}}
 @media print{nav,.done,.lab{display:none}.shell{display:block}}
 @media(max-width:760px){svg text{font-size:16px}}
+dfn{font-style:normal;font-weight:700}

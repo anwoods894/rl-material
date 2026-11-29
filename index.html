@@ -116,13 +116,24 @@
 </ul>
 <p>With ε = 0.1, about 10% of rounds are random. With ε = 0 it is the greedy policy.</p>
 <h3>Upper confidence bound</h3>
-<p>The <dfn>upper confidence bound</dfn> policy (UCB) gives each arm a score: its observed average plus a bonus for being uncertain. It pulls the arm with the highest score.</p>
-<div class="eq">score<sub>a</sub> = μ̂<sub>a</sub> + √( 2 ln N / n<sub>a</sub> )</div>
+<p>The <dfn>upper confidence bound</dfn> policy (UCB) gives each arm a score: its observed average plus a bonus for being uncertain. It pulls the arm with the highest score. The bonus must be on the same scale as the rewards, so two more symbols are needed: L and H are the lowest and highest rewards possible.</p>
+<div class="eq">score<sub>a</sub> = μ̂<sub>a</sub> + (H − L) × √( 2 ln N / n<sub>a</sub> )</div>
 <ul>
 <li>N is the number of pulls made so far across all arms. As above, n<sub>a</sub> is the number for arm a alone.</li>
 <li>The bonus shrinks as n<sub>a</sub> grows, because more pulls mean less uncertainty.</li>
 <li>The bonus rises slowly with N, so a neglected arm is eventually tried again.</li>
+<li>H − L is the <dfn>range</dfn> of the rewards. For rewards between 0 and 1 the range is 1, and the formula is usually written without it: μ̂<sub>a</sub> + √( 2 ln N / n<sub>a</sub> ).</li>
 </ul>
+<h3>Why the range, and why not the average?</h3>
+<ul>
+<li>The bonus represents uncertainty about μ<sub>a</sub>. That depends on how much rewards vary and on how many have been seen.</li>
+<li><b>Without the range:</b> if rewards ran from 0 to 500, the bonus would be tiny beside the averages, and UCB would act almost like greedy.</li>
+<li><b>With the average instead:</b> an arm with an average near 0 would get almost no bonus, even if barely tried. Adding the same constant to every reward would also change the choices, although it does not change which arm is best.</li>
+</ul>
+<p>The <dfn>variance</dfn> of rewards is the average squared distance from their mean. The formula above allows for the largest variance that the range permits. For rewards of 0 or 1 that is 0.25, at a success probability of 0.5. At a success probability of 0.12 it is only 0.12 × 0.88 ≈ 0.11, so the bonus is larger than it needs to be.</p>
+<p><dfn>UCB1-Tuned</dfn> is a version for rewards between 0 and 1 that estimates the variance. Let v<sub>a</sub> be the variance of the rewards observed from arm a, and let min(x, y) be the smaller of x and y:</p>
+<div class="eq">bonus<sub>a</sub> = √( (ln N / n<sub>a</sub>) × min( 0.25, v<sub>a</sub> + √(2 ln N / n<sub>a</sub>) ) )</div>
+<p>The inner square root allows for uncertainty in v<sub>a</sub> itself. It shrinks as the arm is pulled more often.</p>
 <h3>A policy based on plausible values</h3>
 <p>The fourth policy keeps a range of plausible values for each μ<sub>a</sub>. It needs three terms:</p>
 <ul>
@@ -137,7 +148,7 @@
 <tr><th>Policy</th><th>Strength</th><th>Weakness</th></tr>
 <tr><td>Greedy</td><td>Simplest</td><td>Can settle on a worse arm for good</td></tr>
 <tr><td>ε-greedy</td><td>Simple; keeps exploring</td><td>Explores clearly bad arms as often as promising ones</td></tr>
-<tr><td>UCB</td><td>Explores uncertain arms first</td><td>Not random, so it usually pulls one arm for a whole batch</td></tr>
+<tr><td>UCB</td><td>Explores uncertain arms first</td><td>Needs the range of the rewards; not random, so it usually pulls one arm for a whole batch</td></tr>
 <tr><td>Thompson sampling</td><td>Explores an arm less as evidence against it grows; random, so it can spread a batch across arms</td><td>Needs a probability model of the rewards</td></tr>
 </table></div>
 <details class="q"><summary>With ε fixed at 0.1, what does ε-greedy lose in the long run? Use the three arms above.</summary>
@@ -151,7 +162,8 @@
 <ul>
 <li><b>Greedy:</b> pulls B, because 0.15 is more than 0.12.</li>
 <li><b>ε-greedy with ε = 0.1:</b> pulls B with probability 0.95. That is 0.9 for exploiting plus half of the 0.1 for a random pull.</li>
-<li><b>UCB:</b> A scores 0.12 + √(2 ln 120 / 100) = 0.43. B scores 0.15 + √(2 ln 120 / 20) = 0.84. It pulls B, mostly because B has been tried less.</li>
+<li><b>UCB:</b> wins are 1 and losses 0, so the range is 1. A scores 0.12 + √(2 ln 120 / 100) = 0.43. B scores 0.15 + √(2 ln 120 / 20) = 0.84. It pulls B, mostly because B has been tried less.</li>
+<li><b>UCB1-Tuned:</b> 0.25 is the smaller number inside min for both arms. A scores 0.12 + √(ln 120 / 100 × 0.25) = 0.23. B scores 0.15 + √(ln 120 / 20 × 0.25) = 0.39. It also pulls B, but the bonuses are smaller.</li>
 <li><b>Thompson sampling:</b> A's posterior is Beta(13, 89) and B's is Beta(4, 18). It draws from each and pulls the higher. B usually wins the draw, and A sometimes does.</li>
 </ul>
 <h2>Lab: the four policies on the same arms</h2>
@@ -165,7 +177,7 @@
 </ul>
 <p class="predict"><b>Predict:</b> which policy will lock in to a wrong arm most often?</p>
 <div class="lab" id="lab-bandit"></div>
-<p>Greedy can abandon the best arm after an unlucky start. UCB's regret is logarithmic in the long run, but with small gaps and only 6,000 rounds it can lose more than ε-greedy.</p>
+<p>Greedy can abandon the best arm after an unlucky start. The lab uses UCB without variance estimates. Its regret is logarithmic in the long run. But its bonus is large for success rates this low, so over only 6,000 rounds it can lose more than ε-greedy.</p>
 
 <h2>Contextual bandits</h2>
 <ul>
@@ -378,7 +390,7 @@
 <li>The <dfn>learning rate</dfn>, written α ("alpha"), is a number from 0 to 1. It is the fraction of the distance to the target moved in one update.</li>
 <li>Every method here uses the same update: new estimate = old estimate + α × (target − old estimate).</li>
 <li>An estimator has <dfn>bias</dfn> if its average differs from the true value. It is <dfn>unbiased</dfn> if the two are equal.</li>
-<li><dfn>Variance</dfn> measures how much an estimate changes from one sample of data to another.</li>
+<li>The variance of an <em>estimate</em> measures how much it changes from one sample of data to another.</li>
 </ul>
 <h2>Two choices of target</h2>
 <p>Suppose we are estimating V(s) for a fixed policy.</p>

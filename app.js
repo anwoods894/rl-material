@@ -242,7 +242,7 @@ const mods = [...document.querySelectorAll('.mod')], built = {}; let done = stor
 function drawNav(cur) {
   const nav = $('nav'), core = mods.filter(m => +m.dataset.min), mins = core.filter(m => done[m.id]).reduce((t, m) => t + +m.dataset.min, 0);
   nav.textContent = '';
-  nav.append(h('p', { class: 'name' }, 'Reinforcement learning'), h('p', { class: 'prog' }, `${mins} of 240 minutes done`));
+  nav.append(h('p', { class: 'name' }, 'Reinforcement learning'), h('p', { class: 'prog' }, `${mins} of 260 minutes done`));
   let k = 0; mods.forEach(m => { const min = +m.dataset.min, a = h('a', { href: '#' + m.id }, h('span', {}, (min ? ++k + '. ' : '') + m.dataset.title), h('small', {}, done[m.id] ? '✓ done' : min ? min + ' min' : '')); if (m === cur) a.setAttribute('aria-current', 'page'); nav.append(a); });
 }
 function route() {

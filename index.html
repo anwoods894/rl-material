@@ -298,7 +298,7 @@
 <details class="q"><summary>Is a problem an MDP just because a decision is repeated daily?</summary><p>Not necessarily. The action must also affect later states. Choosing a headline daily for new visitors can be a bandit problem.</p></details>
 </section>
 
-<section class="mod" id="values" data-title="Planning with values" data-min="35">
+<section class="mod" id="values" data-title="Planning with values" data-min="55">
 <h1>Planning with values</h1>
 <p class="lede">How to find a good policy when the rules of the environment are known.</p>
 <h2>Symbols reused from Module 2</h2>
@@ -309,32 +309,171 @@
 <tr><td>P(s′ | s, a)</td><td>Probability of reaching s′ after taking a in s</td></tr>
 <tr><td>R(s, a, s′)</td><td>Reward for that move</td></tr>
 <tr><td>γ</td><td>Discount factor</td></tr>
-<tr><td>Return</td><td>Sum of discounted future rewards</td></tr>
+<tr><td>r<sub>t+1</sub></td><td>Reward received after the action at step t</td></tr>
+<tr><td>G<sub>t</sub></td><td>Return from step t: r<sub>t+1</sub> + γ G<sub>t+1</sub></td></tr>
+<tr><td>E[X]</td><td>Expectation: the average of X, weighted by probability</td></tr>
+<tr><td>Markov property</td><td>The next state and reward depend only on the current state and action</td></tr>
 </table></div>
-<h2>Two kinds of value</h2>
+<h2>The example: looking after a machine</h2>
+<p>This example is used throughout the module. A factory has one machine, and each day it chooses what to do with it.</p>
 <ul>
-<li>The <dfn>state value</dfn> V<sup>π</sup>(s) is the expected return when starting in s and following policy π.</li>
-<li>The <dfn>action value</dfn> Q<sup>π</sup>(s, a) is the expected return when taking action a in s first, and following π after that.</li>
-<li>An <dfn>optimal policy</dfn> has the highest possible expected return from every state. Its values are written V*(s) and Q*(s, a).</li>
-<li>With Q*, choosing is simple: in state s, take the action with the largest Q*(s, a).</li>
-<li>With V*, you also need P and R, to work out where each action leads.</li>
+<li><b>States:</b> the machine is <em>Good</em> or <em>Worn</em>.</li>
+<li><b>Actions:</b> <em>Run</em> it for the day, or <em>Service</em> it.</li>
+<li><b>Discount factor:</b> γ = 0.9.</li>
+<li>The process goes on forever. The dynamics are:</li>
 </ul>
-<h2>The Bellman equation</h2>
-<p>Recall that a return equals the next reward plus γ times the return after it. Values follow the same pattern. The <dfn>Bellman equation</dfn> says that, under an optimal policy:</p>
-<p class="key">Value of a state = for the best action, the average of (reward now + γ × value of the next state).</p>
+<div class="scroll"><table class="num">
+<tr><th>State s</th><th>Action a</th><th>Reward R</th><th>P(next is Good)</th><th>P(next is Worn)</th></tr>
+<tr><td>Good</td><td>Run</td><td>10</td><td>0.5</td><td>0.5</td></tr>
+<tr><td>Good</td><td>Service</td><td>−5</td><td>1</td><td>0</td></tr>
+<tr><td>Worn</td><td>Run</td><td>2</td><td>0</td><td>1</td></tr>
+<tr><td>Worn</td><td>Service</td><td>−5</td><td>1</td><td>0</td></tr>
+</table></div>
+<p>Here the reward does not depend on the next state. The question is what to do when the machine is Worn. Running earns 2 today, while servicing costs 5 today but makes the machine Good again. Today's rewards alone cannot settle this. Values can, because they include everything that follows.</p>
+
+<h2>State values: V</h2>
+<p>The <dfn>state value</dfn> V<sup>π</sup>(s) is the expected return when starting in state s and following policy π from then on. Write E<sub>π</sub> for an expectation when actions are chosen by π, and s<sub>t</sub> for the state at step t. Then, with G<sub>t</sub> the return from step t:</p>
+<div class="eq">V<sup>π</sup>(s) = E<sub>π</sub>[ G<sub>t</sub> | s<sub>t</sub> = s ]</div>
+<ul>
+<li><b>Why an expectation?</b> The return is random, because transitions (and possibly actions) are random. The value is its average.</li>
+<li><b>Why does it depend on π?</b> The same state is worth more if you act well afterwards. A state has no value until you say how you will act.</li>
+<li><b>Reward or value?</b> A reward is what one move pays. A value is the total you expect from here on, discounted. A state can pay little now and still have a high value.</li>
+<li><b>If the game has ended,</b> there are no more rewards, so the value is 0.</li>
+</ul>
+<h3>By hand: the value of always running</h3>
+<p>Let π be the policy that always chooses Run.</p>
+<ul>
+<li><b>Worn:</b> it earns 2 every day forever. The return is 2 + 0.9×2 + 0.9²×2 + … = 2 / (1 − 0.9), so V<sup>π</sup>(Worn) = <b>20</b>.</li>
+<li><b>Good:</b> it earns 10, then is Good or Worn with equal probability. So V<sup>π</sup>(Good) = 10 + 0.9 × (0.5 V<sup>π</sup>(Good) + 0.5 × 20).</li>
+<li>This simplifies to V<sup>π</sup>(Good) = 19 + 0.45 V<sup>π</sup>(Good), so V<sup>π</sup>(Good) = 19 / 0.55 = <b>34.5</b>.</li>
+</ul>
+
+<h2>Action values: Q</h2>
+<p>The <dfn>action value</dfn> Q<sup>π</sup>(s, a) is the expected return when taking action a in state s <em>first</em>, and following π after that. With a<sub>t</sub> the action at step t:</p>
+<div class="eq">Q<sup>π</sup>(s, a) = E<sub>π</sub>[ G<sub>t</sub> | s<sub>t</sub> = s, a<sub>t</sub> = a ]</div>
+<p>The first action need not be one that π would choose. So Q answers the question "what if I did something different, just once?"</p>
+<h3>By hand: servicing once</h3>
+<p>Keep π as "always run", and suppose the machine is Worn.</p>
+<ul>
+<li><b>Run:</b> Q<sup>π</sup>(Worn, Run) = 2 + 0.9 × 20 = <b>20</b>. This equals V<sup>π</sup>(Worn), since Run is what π does anyway.</li>
+<li><b>Service:</b> Q<sup>π</sup>(Worn, Service) = −5 + 0.9 × 34.5 = <b>26.1</b>.</li>
+<li>Servicing once and then always running is better by 6.1. So "always run" can be improved.</li>
+</ul>
+
+<h2>How V and Q are related</h2>
+<p>Each can be calculated from the other, in two steps:</p>
+<p><b>1. From Q to V: average over actions.</b> A state's value is the average of its action values, weighted by how often π chooses each action.</p>
+<div class="eq">V<sup>π</sup>(s) = Σ<sub>a</sub> π(a | s) Q<sup>π</sup>(s, a)</div>
+<p><b>2. From V to Q: look one move ahead.</b> An action's value is the reward plus the discounted value of the next state, averaged over where the action may lead.</p>
+<div class="eq">Q<sup>π</sup>(s, a) = Σ<sub>s′</sub> P(s′ | s, a) [ R(s, a, s′) + γ V<sup>π</sup>(s′) ]</div>
+<div class="scroll"><table>
+<tr><th></th><th>V</th><th>Q</th></tr>
+<tr><td>Question answered</td><td>How good is it to be here?</td><td>How good is it to do this here?</td></tr>
+<tr><td>Size of table</td><td>One number per state</td><td>One number per state and action</td></tr>
+<tr><td>To choose an action</td><td>Look one move ahead, which needs P and R</td><td>Pick the action with the largest Q; P and R are not needed</td></tr>
+</table></div>
+<p class="key">The last row is why many methods that do not know the dynamics learn Q rather than V.</p>
+
+<h2>Optimal values</h2>
+<ul>
+<li>An <dfn>optimal policy</dfn>, written π*, has the highest possible expected return from every state. Every MDP with finitely many states and actions and γ below 1 has at least one.</li>
+<li>V*(s) is the value of s under an optimal policy: the most you can expect from s.</li>
+<li>Q*(s, a) is the value of taking a first and then acting optimally.</li>
+<li>The first action a in Q*(s, a) may be a poor one. Q* says how good things can still be after it.</li>
+</ul>
+<p>The best you can do from s is to take the action with the largest Q*:</p>
+<div class="eq">V*(s) = max<sub>a</sub> Q*(s, a)</div>
+<p>That action is also what an optimal policy does. Here argmax<sub>a</sub> means "the action a that gives the largest value":</p>
+<div class="eq">π*(s) = argmax<sub>a</sub> Q*(s, a)</div>
+<p>So π*(s) is a single action. No randomness is needed in an MDP. If actions are tied, any of them will do.</p>
+<p>For the machine, the optimal values (calculated below) are:</p>
+<div class="scroll"><table class="num">
+<tr><th>State s</th><th>Q*(s, Run)</th><th>Q*(s, Service)</th><th>V*(s)</th><th>π*(s)</th></tr>
+<tr><td>Good</td><td>53.4</td><td>43.1</td><td>53.4</td><td>Run</td></tr>
+<tr><td>Worn</td><td>40.8</td><td>43.1</td><td>43.1</td><td>Service</td></tr>
+</table></div>
+<p>When Worn, the immediate rewards favour Run (2 against −5), but the values favour Service. Doing the wrong thing once and then acting optimally costs 43.1 − 40.8 = 2.3.</p>
+
+<h2>The Bellman equations</h2>
+<p>A value adds up rewards over an endless future. A <dfn>Bellman equation</dfn> replaces that sum with a single move: it writes the value of a state in terms of the values of the states that can come next.</p>
+<h3>For a given policy</h3>
+<ol>
+<li>Start from the definition: V<sup>π</sup>(s) = E<sub>π</sub>[ G<sub>t</sub> | s<sub>t</sub> = s ].</li>
+<li>Split off the first reward, using G<sub>t</sub> = r<sub>t+1</sub> + γ G<sub>t+1</sub>. So V<sup>π</sup>(s) = E<sub>π</sub>[ r<sub>t+1</sub> + γ G<sub>t+1</sub> | s<sub>t</sub> = s ].</li>
+<li>Replace G<sub>t+1</sub> by its average given the next state s′, which is V<sup>π</sup>(s′). By the Markov property, it does not matter how we got to s′.</li>
+<li>Write out the average over actions (weighted by π) and next states (weighted by P).</li>
+</ol>
+<div class="eq">V<sup>π</sup>(s) = Σ<sub>a</sub> π(a | s) Σ<sub>s′</sub> P(s′ | s, a) [ R(s, a, s′) + γ V<sup>π</sup>(s′) ]</div>
+<p>This is the <dfn>Bellman expectation equation</dfn>. There is one for each state, and the unknowns are the values. The equations are linear, so they can be solved directly. That is what "by hand: the value of always running" did.</p>
+<h3>For the optimal policy</h3>
+<p>An optimal policy does not average over actions. It takes the best one. So the average over a becomes a maximum:</p>
 <div class="eq">V*(s) = max<sub>a</sub> Σ<sub>s′</sub> P(s′ | s, a) [ R(s, a, s′) + γ V*(s′) ]</div>
+<p>This is the <dfn>Bellman optimality equation</dfn>. When people say "the Bellman equation", they often mean this one. Reading it from the inside out:</p>
+<div class="scroll"><table>
+<tr><th>Part</th><th>Meaning</th></tr>
+<tr><td>V*(s′)</td><td>The most you can expect from the next state</td></tr>
+<tr><td>γ V*(s′)</td><td>The same, discounted because it starts one step later</td></tr>
+<tr><td>R(s, a, s′) + γ V*(s′)</td><td>What you get if a takes you to s′: the reward now plus the discounted future</td></tr>
+<tr><td>Σ<sub>s′</sub> P(s′ | s, a) [ … ]</td><td>The average over where a may take you. This is Q*(s, a)</td></tr>
+<tr><td>max<sub>a</sub></td><td>You control the action, so choose the best</td></tr>
+</table></div>
+<p class="key"><b>You maximise over what you choose and average over what you do not.</b> The max is over actions, and the average is over next states.</p>
+<div class="scroll"><svg viewBox="0 0 680 250" style="min-width:560px;max-width:680px" role="img" aria-label="From the state Good, take the maximum over Run and Service. Run averages over Good and Worn with probability 0.5 each, giving 53.4. Service leads to Good with probability 1, giving 43.1.">
+<g fill="none" stroke="var(--line)" stroke-width="2"><path d="M104 125L228 72M104 125L228 198M352 72L526 34M352 72L526 106M352 198L526 198"/></g>
+<path d="M104 125L228 72" stroke="var(--accent)" stroke-width="3"/>
+<g fill="var(--soft)" stroke="var(--accent)"><rect x="14" y="98" width="90" height="54" rx="27"/><rect x="526" y="10" width="140" height="48" rx="24"/><rect x="526" y="82" width="140" height="48" rx="24"/><rect x="526" y="174" width="140" height="48" rx="24"/></g>
+<g fill="var(--surface)" stroke="var(--muted)"><rect x="228" y="44" width="124" height="56"/><rect x="228" y="170" width="124" height="56"/></g>
+<g text-anchor="middle"><text class="ink" x="59" y="121">Good</text><text x="59" y="140">max: 53.4</text>
+<text class="ink" x="290" y="68">Run, reward 10</text><text x="290" y="88">average: 53.4</text>
+<text class="ink" x="290" y="194">Service, −5</text><text x="290" y="214">average: 43.1</text>
+<text class="ink" x="596" y="39">Good, V* = 53.4</text><text class="ink" x="596" y="111">Worn, V* = 43.1</text><text class="ink" x="596" y="203">Good, V* = 53.4</text>
+<text x="428" y="40">0.5</text><text x="428" y="112">0.5</text><text x="440" y="188">1</text></g></svg></div>
+<p>The diagram shows the equation for the state Good. Rounded boxes are states and square boxes are actions. The numbers on the right-hand lines are transition probabilities, and the thick line is the best action. Work from right to left:</p>
 <ul>
-<li>The bracket is the reward for one move plus the discounted value of where it leads.</li>
-<li>Σ with P averages the bracket over possible next states.</li>
-<li>max<sub>a</sub> selects the best action.</li>
+<li><b>Run:</b> 10 + 0.9 × (0.5 × 53.4 + 0.5 × 43.1) = 53.4.</li>
+<li><b>Service:</b> −5 + 0.9 × 53.4 = 43.1.</li>
+<li><b>Best:</b> the larger is 53.4, the same as the V*(Good) we started with. So the equation holds.</li>
 </ul>
-<p>For action values, the first action a is fixed. Write a′ for an action taken in the next state s′. Then:</p>
+<p>Moving one step along like this, from next states back to the current one, is called a <dfn>backup</dfn>.</p>
+<h3>The same equation for Q</h3>
+<p>For action values, the first action a is fixed, so the average comes first. The max is over a′, the action taken in the next state s′:</p>
 <div class="eq">Q*(s, a) = Σ<sub>s′</sub> P(s′ | s, a) [ R(s, a, s′) + γ max<sub>a′</sub> Q*(s′, a′) ]</div>
+<p>It comes from replacing V*(s′) with max<sub>a′</sub> Q*(s′, a′). In this form the max is <em>inside</em> the average. So the right-hand side is an average over next states, and averages can be estimated from samples. Module 4 uses this to learn Q* without knowing P.</p>
+<h3>Why not just solve it?</h3>
+<ul>
+<li>V* appears on both sides, so the equation is a condition that V* must satisfy rather than a recipe for calculating it.</li>
+<li>When γ is below 1 and the MDP is finite, V* is the only solution.</li>
+<li>Because of the max, the equations are not linear, and cannot be solved as a linear system. The method in the next section gets round this by repetition.</li>
+</ul>
+
 <h2>Value iteration</h2>
-<p><dfn>Value iteration</dfn> finds V* by repetition. In the steps below, V(s) is the current guess at V*(s):</p>
-<ol><li>Start with a guess for every state, such as V(s) = 0.</li><li>Recompute every V(s) with the right-hand side of the Bellman equation, using the current guesses. One pass over all states is a <dfn>sweep</dfn>.</li><li>Repeat until the values stop changing. The process has then <dfn>converged</dfn>.</li></ol>
-<h3>By hand: a three-cell corridor</h3>
-<p>The cells are A, B, C, from left to right. Moving right from A or B gives reward −1. Moving right from C gives reward 10 and ends the game. Moving left gives −1, and from A leaves you in A. Moves always succeed, and γ = 0.9.</p>
+<p><dfn>Value iteration</dfn> treats the Bellman optimality equation as an instruction: put the current guess in the right-hand side, and use the result as the next guess. Write V<sub>n</sub>(s) for the guess after n rounds:</p>
+<div class="eq">V<sub>n+1</sub>(s) = max<sub>a</sub> Σ<sub>s′</sub> P(s′ | s, a) [ R(s, a, s′) + γ V<sub>n</sub>(s′) ]</div>
+<ol>
+<li><b>Start</b> with any guess, such as V<sub>0</sub>(s) = 0 for every state.</li>
+<li><b>Update every state:</b> calculate the right-hand side for every action and keep the largest. One pass over all states is a <dfn>sweep</dfn>.</li>
+<li><b>Repeat</b> until the largest change in a sweep is below a small tolerance. The process has then approximately <dfn>converged</dfn>.</li>
+<li><b>Read off the policy:</b> in each state, choose the action with the largest one-move lookahead under the final values. This is the <dfn>greedy policy</dfn> for those values.</li>
+</ol>
+<h3>By hand: the machine</h3>
+<p>Each cell compares Run with Service and keeps the larger.</p>
+<div class="scroll"><table class="num">
+<tr><th>Sweep n</th><th>V<sub>n</sub>(Good)</th><th>V<sub>n</sub>(Worn)</th><th>Best action when Worn</th></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>–</td></tr>
+<tr><td>1</td><td>max(10 + 0, −5 + 0) = 10</td><td>max(2 + 0, −5 + 0) = 2</td><td>Run</td></tr>
+<tr><td>2</td><td>max(10 + 0.9×(0.5×10 + 0.5×2), −5 + 0.9×10)<br>= max(15.4, 4) = 15.4</td><td>max(2 + 0.9×2, −5 + 0.9×10)<br>= max(3.8, 4) = 4</td><td>Service</td></tr>
+<tr><td>3</td><td>max(18.73, 8.86) = 18.73</td><td>max(5.6, 8.86) = 8.86</td><td>Service</td></tr>
+<tr><td>10</td><td>36.92</td><td>26.57</td><td>Service</td></tr>
+<tr><td>50</td><td>53.20</td><td>42.86</td><td>Service</td></tr>
+<tr><td>Limit</td><td>53.45</td><td>43.10</td><td>Service</td></tr>
+</table></div>
+<ul>
+<li><b>What V<sub>n</sub> means:</b> starting from 0, V<sub>n</sub>(s) is the highest expected return if the process stops after n more moves. With one day left, servicing cannot pay off, so Run is best. With two, it already does.</li>
+<li><b>The policy settles before the values.</b> The best actions stop changing at sweep 2, when the values are still far from the limit. Choosing an action depends only on which is larger, not on the exact values.</li>
+<li><b>Checking the limit:</b> once we know the best actions are Run when Good and Service when Worn, the equations are linear. V*(Good) = 10 + 0.45 V*(Good) + 0.45 V*(Worn), and V*(Worn) = −5 + 0.9 V*(Good). Substituting gives 0.145 V*(Good) = 7.75, so V*(Good) = 53.45 and V*(Worn) = 43.10.</li>
+</ul>
+<h3>By hand: how a reward spreads</h3>
+<p>A second example shows how information travels. The cells are A, B, C, from left to right. Moving right from A or B gives reward −1. Moving right from C gives reward 10 and ends the game. Moving left gives −1, and from A leaves you in A. Moves always succeed, and γ = 0.9.</p>
 <p>Moving right is best, or tied for best, in every cell after every sweep. The table shows its value.</p>
 <div class="scroll"><table class="num">
 <tr><th>Sweep</th><th>V(A)</th><th>V(B)</th><th>V(C)</th></tr>
@@ -343,7 +482,46 @@
 <tr><td>2</td><td>−1 + 0.9×(−1) = −1.9</td><td>−1 + 0.9×10 = 8</td><td>10</td></tr>
 <tr><td>3</td><td>−1 + 0.9×8 = 6.2</td><td>8</td><td>10</td></tr>
 </table></div>
-<p>Each sweep carries information about the final reward one cell further back.</p>
+<p>Each sweep carries information about the final reward one cell further back. A sweep looks only one move ahead, but repeating it looks as far ahead as needed. Here three sweeps give the exact values, because no game played well lasts longer than three moves. The machine never stops, so its values only approach the limit.</p>
+<h3>Why it converges</h3>
+<p>Define the <dfn>error</dfn> after n sweeps as the largest gap, over all states, between V<sub>n</sub>(s) and V*(s). Write it e<sub>n</sub>.</p>
+<ol>
+<li>V<sub>n+1</sub> and V* come from the same formula, with the same P and R. Only the next-state values differ, by at most e<sub>n</sub>.</li>
+<li>Averaging those differences cannot make them larger than e<sub>n</sub>.</li>
+<li>Multiplying by γ shrinks them to at most γ e<sub>n</sub>.</li>
+<li>Taking the max does not enlarge them: if every action's value moves by at most some amount, so does the largest.</li>
+</ol>
+<div class="eq">e<sub>n+1</sub> ≤ γ e<sub>n</sub>, &nbsp; and so &nbsp; e<sub>n</sub> ≤ γ<sup>n</sup> e<sub>0</sub></div>
+<ul>
+<li>An update that always shrinks the gap by a factor below 1 is called a <dfn>contraction</dfn>. It explains why any starting guess works.</li>
+<li><b>Example:</b> for the machine, e<sub>0</sub> = 53.45. After 50 sweeps the error is at most 0.9<sup>50</sup> × 53.45 = 0.28. The actual error is 0.24.</li>
+<li><b>Cost of a large γ:</b> with γ = 0.99, a shrinkage that takes 50 sweeps at γ = 0.9 takes about 524. Looking further ahead needs more sweeps.</li>
+<li><b>When to stop:</b> e<sub>n</sub> is unknown in practice, but the change is not. If no value changed by more than d in the last sweep, every value is within d × γ / (1 − γ) of V*. With γ = 0.9, that is 9d.</li>
+</ul>
+<h3>Cost of a sweep</h3>
+<p>Write |𝒮| and |𝒜| for the numbers of states and actions. For each state, a sweep tries every action and averages over every possible next state. That takes up to |𝒮| × |𝒜| × |𝒮| calculations. If each action leads to only a few states, it is far fewer.</p>
+
+<h2>Policy iteration</h2>
+<p><dfn>Policy iteration</dfn> reaches V* another way. Start with any policy, and alternate two steps:</p>
+<ol>
+<li><dfn>Policy evaluation</dfn>: calculate V<sup>π</sup> for the current policy, from the Bellman expectation equation.</li>
+<li><dfn>Policy improvement</dfn>: in each state, switch to the action with the largest Q<sup>π</sup>. The new policy is at least as good in every state.</li>
+</ol>
+<p>Stop when no action changes. The policy is then optimal. For the machine:</p>
+<ul>
+<li><b>Start with "always run".</b> Its values are 34.5 (Good) and 20 (Worn), as calculated above.</li>
+<li><b>Improve.</b> When Worn, Service (26.1) beats Run (20), so switch. When Good, Run (34.5) beats Service (−5 + 0.9 × 34.5 = 26.1), so keep Run.</li>
+<li><b>Evaluate again.</b> The values are 53.45 and 43.10.</li>
+<li><b>Improve again.</b> No action changes, so this is the optimal policy.</li>
+</ul>
+<div class="scroll"><table>
+<tr><th></th><th>Value iteration</th><th>Policy iteration</th></tr>
+<tr><td>One round</td><td>One sweep with a max</td><td>A full evaluation, then an improvement</td></tr>
+<tr><td>Cost of a round</td><td>Lower</td><td>Higher: solves a linear system, or uses many sweeps</td></tr>
+<tr><td>Number of rounds</td><td>Often many</td><td>Often few</td></tr>
+<tr><td>Result</td><td>Approaches V*</td><td>Reaches an optimal policy in finitely many rounds (finite MDP, exact evaluation)</td></tr>
+</table></div>
+<p><dfn>Dynamic programming</dfn> is the family of planning methods that includes value iteration and policy iteration.</p>
 <h2>Lab: value iteration on a grid</h2>
 <ul>
 <li>The agent moves up, right, down or left. Moving into a wall or the edge leaves it in place.</li>
@@ -357,14 +535,16 @@
 <h2>Planning compared with learning</h2>
 <ul>
 <li>Planning uses known dynamics. The methods in the next module learn from observed states, actions and rewards, without knowing P and R.</li>
-<li><dfn>Policy iteration</dfn> is another planning method. It computes the values of the current policy, switches to the best action under those values, and repeats.</li>
-<li><dfn>Dynamic programming</dfn> is the family of planning methods that includes value iteration and policy iteration.</li>
 <li><dfn>Model-based RL</dfn> estimates P and R from data, then plans with the estimates.</li>
 <li><dfn>Model-free RL</dfn> learns values or a policy without estimating P and R.</li>
 </ul>
 <h2>Check yourself</h2>
 <details class="q"><summary>What does the Bellman equation say in plain language?</summary><p>The value of where you are is the reward for the best next move plus the discounted value of where that move takes you, averaged over chance.</p></details>
-<details class="q"><summary>Why does value iteration converge when γ is below 1?</summary><p>Call the error of a state the difference between its guess and V*. Each sweep multiplies the largest error by at most γ. Repeated multiplication by a number below 1 sends it towards 0.</p></details>
+<details class="q"><summary>What is the difference between V and Q, and when do you need Q?</summary><p>V is the expected return from a state. Q is the expected return from a state after a given first action. With Q you can choose an action by comparing numbers. With V alone, you need P and R to look one move ahead.</p></details>
+<details class="q"><summary>Why does the optimal Bellman equation have a max, when the one for a fixed policy has an average over actions?</summary><p>A fixed policy chooses actions with given probabilities, so its value averages over them. An optimal policy always takes a best action. Both average over next states, which the agent does not control.</p></details>
+<details class="q"><summary>If Q<sup>π</sup>(s, a) is larger than V<sup>π</sup>(s), what does that tell you about π?</summary><p>Taking a in s and then following π beats following π straight away. So π can be improved by choosing a in s.</p></details>
+<details class="q"><summary>The machine is Worn and is to be scrapped after today. Should it be serviced?</summary><p>No. With one move left there is no future to benefit, so Run (2) beats Service (−5). This is V<sub>1</sub> in the value iteration table.</p></details>
+<details class="q"><summary>Why does value iteration converge when γ is below 1?</summary><p>Take the largest difference between a guess and V*. Each sweep multiplies it by at most γ. Repeated multiplication by a number below 1 sends it towards 0.</p></details>
 <details class="q"><summary>Why is value iteration not always practical?</summary><p>It needs P and R, and it visits every state. The number of states multiplies with each variable added to the state, which is called the <dfn>curse of dimensionality</dfn>.</p></details>
 </section>
 
@@ -685,7 +865,9 @@
 <p>Regret after T rounds:</p><div class="eq">Regret(T) = Σ<sub>t=1..T</sub> ( μ* − μ<sub>a<sub>t</sub></sub> )</div>
 <p>Return:</p><div class="eq">G<sub>t</sub> = r<sub>t+1</sub> + γ G<sub>t+1</sub></div>
 <p>Effective horizon, in steps:</p><div class="eq">1 / (1 − γ)</div>
-<p>Bellman equation:</p><div class="eq">V*(s) = max<sub>a</sub> Σ<sub>s′</sub> P(s′ | s, a) [ R(s, a, s′) + γ V*(s′) ]</div>
+<p>V and Q:</p><div class="eq">V<sup>π</sup>(s) = Σ<sub>a</sub> π(a | s) Q<sup>π</sup>(s, a), &nbsp; and &nbsp; V*(s) = max<sub>a</sub> Q*(s, a)</div>
+<p>Bellman expectation equation, for a given policy:</p><div class="eq">V<sup>π</sup>(s) = Σ<sub>a</sub> π(a | s) Σ<sub>s′</sub> P(s′ | s, a) [ R(s, a, s′) + γ V<sup>π</sup>(s′) ]</div>
+<p>Bellman optimality equation:</p><div class="eq">V*(s) = max<sub>a</sub> Σ<sub>s′</sub> P(s′ | s, a) [ R(s, a, s′) + γ V*(s′) ]</div>
 <p>Q-learning:</p><div class="eq">δ = r + γ max<sub>a′</sub> Q(s′, a′) − Q(s, a), &nbsp; then &nbsp; Q(s, a) ← Q(s, a) + α δ</div>
 <p>Policy gradient, using the advantage Q(s, a) − V(s):</p><div class="eq">∇<sub>θ</sub> J(θ) ≈ E[ ∇<sub>θ</sub> ln π<sub>θ</sub>(a | s) × ( Q(s, a) − V(s) ) ]</div>
 <p>Inverse propensity scoring:</p><div class="eq">V̂<sub>IPS</sub> = (1 / M) Σ<sub>i=1..M</sub> w<sub>i</sub> r<sub>i</sub>, &nbsp; with &nbsp; w<sub>i</sub> = π<sub>new</sub>(a<sub>i</sub> | x<sub>i</sub>) / π<sub>old</sub>(a<sub>i</sub> | x<sub>i</sub>)</div>
